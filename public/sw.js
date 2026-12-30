@@ -1,6 +1,6 @@
 // عامل الخدمة: بيخلي التطبيق يفتح ويقرأ من غير نت بعد أول زيارة
-const SHELL = "quran-shell-v4";
-const DATA = "quran-data-v4";
+const SHELL = "quran-shell-v5";
+const DATA = "quran-data-v5";
 const ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/fonts/kfgqpc-uthmanic-hafs.otf"];
 
 self.addEventListener("install", e => {
@@ -45,6 +45,9 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
+
+  // التلاوات المحمّلة بيتعامل معاها الكاش من جوه الصفحة، فمش بنلمسها هنا
+  if (url.origin !== location.origin) return;
 
   // الخطوط والأيقونات وملفات ثابتة: من الكاش
   e.respondWith((async () => {
