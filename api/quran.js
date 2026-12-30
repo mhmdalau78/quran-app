@@ -24,6 +24,18 @@ async function getToken() {
 
 // الطلبات المسموحة بس
 function buildPath({ type, id, page, chapter }) {
+  // صفحة من المصحف (٦٠٤ صفحة)
+  if (type === "page") {
+    const p = Number(id);
+    if (!(p >= 1 && p <= 604)) return null;
+    return `verses/by_page/${p}?fields=text_uthmani&per_page=all`;
+  }
+  // آية بمفتاحها، عشان نعرف رقم صفحتها
+  if (type === "key") {
+    const k = String(id || "");
+    if (!/^\d{1,3}:\d{1,3}$/.test(k)) return null;
+    return `verses/by_key/${k}?fields=text_uthmani`;
+  }
   const n = Number(id), p = Number(page) || 1, c = Number(chapter);
   const fields = "fields=text_uthmani";
   if (type === "chapters") return "chapters?language=ar";
