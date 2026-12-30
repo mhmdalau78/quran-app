@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mhmdalau.mushaf",
+      "sha256_cert_fingerprints": [
+        "8A:DC:6B:94:8B:28:8B:83:6D:D8:D7:14:6C:9F:74:12:97:36:99:3E:6E:B6:A2:83:9B:28:73:C5:DB:18:2E:10"
+      ]
+    }
+  }
+]
