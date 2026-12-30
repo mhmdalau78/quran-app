@@ -122,10 +122,10 @@ body.mushaf-trial #mushaf::before{content:"";position:absolute;inset:.020em;bord
 .mp-foot{flex:none;display:flex;justify-content:center;margin-top:.012em}
 .mp-pg{font-family:Tajawal,sans-serif;font-size:.0265em;line-height:1.65;color:var(--ink);background:var(--pill);border-radius:999px;padding:.003em .032em;opacity:.95}
 #mushaf{color:var(--ink)}
-.mp-line{display:block;font-size:.0685em;line-height:1.49;text-align:justify;text-align-last:justify;white-space:nowrap;text-justify:inter-word}
+.mp-line{display:block;font-size:1em;line-height:1.49;text-align:justify;text-align-last:justify;white-space:nowrap;text-justify:inter-word}
 .mp-line>span{display:inline;white-space:nowrap}
 .mp-line>span+span{margin-inline-start:.16em}
-.mp-bsm{text-align:center;text-align-last:center;line-height:1.35;font-size:.070em;padding:.006em 0}
+.mp-bsm{text-align:center;text-align-last:center;line-height:1.35;font-size:1em;padding:.004em 0}
 .mp-end{color:var(--gold);font-size:.92em}
 .vmark.rosette{width:1.42em;height:1.42em;vertical-align:-.30em;color:var(--green);margin:0 .04em}
 .mp-band{display:flex;align-items:center;justify-content:center;gap:.02em;font-family:Tajawal,sans-serif;color:var(--green);font-size:.0265em;line-height:1.65}
@@ -335,11 +335,27 @@ function fitMushafPage() {
   const vw = document.documentElement.clientWidth || innerWidth;
   const vh = innerHeight;
   const ratio = 1538 / 720;
-  let h = Math.min(vh, vw * ratio);
-  let w = h / ratio;
+  const h = Math.min(vh, vw * ratio), w = h / ratio;
   box.style.setProperty("--sw", w.toFixed(2) + "px");
   box.style.fontSize = w.toFixed(2) + "px";
   box.style.height = h.toFixed(2) + "px";
+  const body = box.querySelector(".mp-lines");
+  if (!body) return;
+  const rows = [...body.children];
+  const innerW = body.clientWidth;
+  body.style.fontSize = "20px";
+  let maxW = 0;
+  for (const r of rows) maxW = Math.max(maxW, r.scrollWidth);
+  const byW = maxW > 0 ? 20 * innerW / maxW * 0.995 : 20;
+  const byH = body.clientHeight / (rows.length * 1.49 + 0.35);
+  const fs = Math.max(7, Math.min(byW, byH));
+  body.style.fontSize = fs.toFixed(2) + "px";
+  const bsm = body.querySelector(".mp-bsm");
+  if (bsm) {
+    bsm.style.fontSize = "";
+    const bw = bsm.scrollWidth;
+    if (bw > 0) bsm.style.fontSize = Math.min(fs, fs * (innerW * 0.60) / bw).toFixed(2) + "px";
+  }
 }
 addEventListener("resize", fitMushafPage);
 addEventListener("orientationchange", () => setTimeout(fitMushafPage, 250));
