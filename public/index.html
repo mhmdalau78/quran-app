@@ -45,6 +45,15 @@ input{width:100%}
 button{cursor:pointer}
 #list button{display:flex;justify-content:space-between;width:100%;margin-top:8px}
 #list small{color:var(--gold)}
+.tabs{display:flex;gap:6px;margin:12px 0 6px;border-bottom:1px solid var(--line)}
+.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--green);opacity:.65;font-family:Tajawal,sans-serif;font-size:.95rem;padding:10px 4px;cursor:pointer}
+.tab.on{opacity:1;border-bottom-color:var(--gold);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;color:var(--ink);font-family:Tajawal,sans-serif;cursor:pointer}
+.row .n{min-width:2.2em;text-align:center;color:var(--gold);font-weight:700}
+.row .mid{flex:1;display:flex;flex-direction:column;gap:2px}
+.row .mid b{font-weight:700;font-size:1rem}
+.row .mid small{color:var(--green);opacity:.78;font-size:.78rem}
+.row .pg{color:var(--green);font-size:.85rem;opacity:.85;min-width:2.2em;text-align:center}
 #marksBtn{display:flex;justify-content:space-between;width:100%;margin-top:8px;color:var(--green);font-weight:700}
 #marksList .row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;transition:background-color .45s ease,border-color .45s ease}
 #marksList .row button{flex:1;text-align:right;background:none;border:0;padding:0;color:var(--ink);font-weight:400}
@@ -132,10 +141,15 @@ footer .attr{opacity:.65}
 <section id="home">
 <button id="resume" hidden></button>
 <input id="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث">
-<button id="marksBtn" hidden></button>
 <button id="install" hidden>ثبّت التطبيق على الموبايل</button>
-<div id="marksList" hidden></div>
+<div class="tabs" role="tablist">
+  <button class="tab on" type="button" role="tab" data-tab="surah" aria-selected="true">السور</button>
+  <button class="tab" type="button" role="tab" data-tab="juz" aria-selected="false">الأجزاء</button>
+  <button class="tab" type="button" role="tab" data-tab="marks" aria-selected="false">العلامات</button>
+</div>
 <div id="list"></div>
+<div id="juzList" hidden></div>
+<div id="marksList" hidden></div>
 </section>
 <section id="reader" hidden>
 <button id="back">كل السور</button>
@@ -195,6 +209,40 @@ try { const v = localStorage.getItem("pal"); chosen = v === null ? null : Number
 const applyPal = n => document.documentElement.dataset.pal = String(n);
 const palette = id => applyPal(chosen === null ? (Number(id) || 0) % PALETTES : chosen);
 
+// الأجزاء الثلاثون وبداية كل جزء
+const JUZ_START = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const JUZ_NAMES = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
+  "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون",
+  "الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
+
+function drawJuz() {
+  const box = $("juzList");
+  box.replaceChildren(...JUZ_START.map((p, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "row";
+    b.innerHTML = `<span class="n">${Number(i + 1).toLocaleString("ar-EG")}</span>` +
+      `<span class="mid"><b>الجزء ${JUZ_NAMES[i]}</b><small>يبدأ من الصفحة ${Number(p).toLocaleString("ar-EG")}</small></span>` +
+      `<span class="pg">${Number(p).toLocaleString("ar-EG")}</span>`;
+    b.onclick = () => openPage(p);
+    return b;
+  }));
+}
+
+function showTab(name) {
+  const tabs = { surah: $("list"), juz: $("juzList"), marks: $("marksList") };
+  document.querySelectorAll(".tab").forEach(t => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  for (const k in tabs) if (tabs[k]) tabs[k].hidden = k !== name;
+  $("search").hidden = name !== "surah";
+  try { localStorage.setItem("homeTab", name); } catch {}
+}
+
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => showTab(t.dataset.tab));
+
 function drawList() {
   const q = $("search").value.trim();
   $("list").replaceChildren(...chapters
@@ -203,7 +251,10 @@ function drawList() {
       const b = document.createElement("button");
       const arNum = n => Number(n).toLocaleString("ar-EG");
       const ayatWord = n => { const r = Number(n) % 100; return (r >= 3 && r <= 10) ? "آيات" : "آية"; };
-      b.innerHTML = `<span>${arNum(c.id)}. ${c.name_arabic}</span><small>${arNum(c.verses_count)} ${ayatWord(c.verses_count)}</small>`;
+      const place = c.revelation_place === "madinah" ? "مدنية" : "مكية";
+      const startPage = (c.pages && c.pages[0]) || 1;
+      b.className = "row";
+      b.innerHTML = `<span class="n">${arNum(c.id)}</span><span class="mid"><b>${c.name_arabic}</b><small>${place} · ${arNum(c.verses_count)} ${ayatWord(c.verses_count)}</small></span><span class="pg">${arNum(startPage)}</span>`;
       b.onclick = () => openSurah(c);
       return b;
     }));
@@ -913,9 +964,20 @@ $("back").onclick = () => { $("audio").pause(); palette(0); $("reader").hidden =
 
 (async () => {
   try {
-    chapters = (await api("type=chapters")).chapters;
+    try {
+      const cached = localStorage.getItem("chaptersCache");
+      if (cached) { chapters = JSON.parse(cached) || []; }
+    } catch {}
+    try {
+      chapters = (await api("type=chapters")).chapters;
+      try { localStorage.setItem("chaptersCache", JSON.stringify(chapters)); } catch {}
+    } catch (e) { if (!chapters.length) throw e; }
     drawList();
+    drawJuz();
     drawMarks();
+    let tab = "surah";
+    try { tab = localStorage.getItem("homeTab") || "surah"; } catch {}
+    showTab(tab);
     let lastPage = 0;
     try { lastPage = Number(localStorage.getItem("lastPage")) || 0; } catch {}
     if (lastPage > 1) { $("resume").hidden = false; $("resume").textContent = "كمّل من صفحة " + lastPage.toLocaleString("ar-EG"); $("resume").onclick = () => openPage(lastPage); }
