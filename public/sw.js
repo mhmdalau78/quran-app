@@ -1,7 +1,7 @@
 // عامل الخدمة: بيخلي التطبيق يفتح ويقرأ من غير نت بعد أول زيارة
-const SHELL = "quran-shell-v5";
-const DATA = "quran-data-v5";
-const ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/fonts/kfgqpc-uthmanic-hafs.otf"];
+const SHELL = "quran-shell-v6";
+const DATA = "quran-data-v6";
+const ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/favicon-32.png", "/fonts/kfgqpc-uthmanic-hafs.otf"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
