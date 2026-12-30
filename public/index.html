@@ -6,21 +6,34 @@
 <title>المصحف</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f3f8f6;--card:#fff;--ink:#10231f;--green:#0f6b57;--gold:#a87b1e;--line:#d5e5df}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1a17;--card:#132621;--ink:#e8f1ee;--green:#5cc3a8;--gold:#d9b35b;--line:#24403a}}
+:root{color-scheme:light;--bg:#f3f8f6;--bg2:#e9f2ee;--card:#fff;--ink:#10231f;--green:#0f6b57;--gold:#a87b1e;--line:#d5e5df}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1a17;--bg2:#091411;--card:#132621;--ink:#e8f1ee;--green:#5cc3a8;--gold:#d9b35b;--line:#24403a}}
+/* لوحات هادية بتتبدل مع كل سورة، والنص بيفضل عالي التباين */
+:root[data-pal="1"]{--bg:#faf6ee;--bg2:#f2e9d8;--card:#fffdf8;--ink:#231c12;--green:#7a5a1f;--gold:#9a6f1c;--line:#e8dcc6}
+:root[data-pal="2"]{--bg:#fbf4f5;--bg2:#f4e7ea;--card:#fffcfc;--ink:#241a1d;--green:#8a4a5a;--gold:#a2643f;--line:#eedde1}
+:root[data-pal="3"]{--bg:#f4f6fb;--bg2:#e8edf7;--card:#fefeff;--ink:#161a24;--green:#3f5a86;--gold:#8a6a33;--line:#dde3ef}
+:root[data-pal="4"]{--bg:#f5f8f2;--bg2:#e9f0e2;--card:#fdfefb;--ink:#1a2018;--green:#4e6b3c;--gold:#8a6b2a;--line:#e0e9d8}
+@media(prefers-color-scheme:dark){
+:root[data-pal="1"]{--bg:#17130d;--bg2:#110e08;--card:#211a12;--ink:#f2ece0;--green:#d9b877;--gold:#cfa95f;--line:#332a1d}
+:root[data-pal="2"]{--bg:#1a1215;--bg2:#130d0f;--card:#241a1e;--ink:#f4e9ec;--green:#e0a3b0;--gold:#d3a06a;--line:#3a2a2f}
+:root[data-pal="3"]{--bg:#10141c;--bg2:#0b0e14;--card:#171d28;--ink:#e9edf5;--green:#9db4dd;--gold:#cbb07a;--line:#26303f}
+:root[data-pal="4"]{--bg:#11160f;--bg2:#0c1009;--card:#181f16;--ink:#eaf0e6;--green:#a8c894;--gold:#c9b378;--line:#283322}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:110px}
+html{min-height:100%}
+body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:110px;transition:background-color .45s ease,color .45s ease}
 main{max-width:700px;margin:auto;padding:16px}
-h1,h2{color:var(--green);text-align:center}
-input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+h1,h2{color:var(--green);text-align:center;transition:color .45s ease}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;transition:background-color .45s ease,color .45s ease,border-color .45s ease}
 input{width:100%}
 button{cursor:pointer}
 #list button{display:flex;justify-content:space-between;width:100%;margin-top:8px}
 #list small{color:var(--gold)}
-#verses{font-family:"Amiri Quran",serif;font-size:1.8rem;line-height:2.6;text-align:justify}
+#verses{font-family:"Amiri Quran",serif;font-size:1.8rem;line-height:2.6;text-align:justify;word-spacing:.04em}
+#reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:12px;transition:background-color .45s ease,border-color .45s ease}
+#reader #back{margin-bottom:8px}
 .num{color:var(--gold);font-size:1.2rem}
 .basmala{text-align:center}
-#player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px}
+#player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px;transition:background-color .45s ease,border-color .45s ease}
 #player select,#player audio{width:100%}
 [hidden]{display:none!important}
 footer{text-align:center;font-size:.8rem;margin-top:24px;opacity:.7}
@@ -61,6 +74,10 @@ async function api(q) {
 }
 const fail = () => $("msg").textContent = "التحميل فشل. اتأكد من النت والمفاتيح وجرّب تاني.";
 
+// لون الصفحة بيتغير بهدوء مع كل سورة
+const PALETTES = 5;
+const palette = id => document.documentElement.dataset.pal = String((Number(id) || 0) % PALETTES);
+
 function drawList() {
   const q = $("search").value.trim();
   $("list").replaceChildren(...chapters
@@ -75,6 +92,7 @@ function drawList() {
 
 async function open(c) {
   current = c; page = 1;
+  palette(c.id);
   try { localStorage.setItem("last", c.id); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
   $("name").textContent = "سورة " + c.name_arabic;
@@ -122,7 +140,7 @@ async function loadAudio() {
 $("search").oninput = drawList;
 $("more").onclick = loadVerses;
 $("reciter").onchange = loadAudio;
-$("back").onclick = () => { $("audio").pause(); $("reader").hidden = $("player").hidden = true; $("home").hidden = false; };
+$("back").onclick = () => { $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("home").hidden = false; };
 
 (async () => {
   try {
