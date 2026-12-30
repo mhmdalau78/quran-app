@@ -811,7 +811,7 @@ function drawRuns(g, cx, y, runs) {
     g.fillStyle = runs[i].color;
     g.font = runs[i].font;
     g.fillText(runs[i].t, x, y);
-    x += widths[i];
+    x += widths[i] + (runs[i].gap || 0);
   }
   g.textAlign = "center";
   g.direction = "rtl";
@@ -910,11 +910,11 @@ function shareVerseImageStyled(c, v, style) {
   const F1 = '400 30px Tajawal, sans-serif', F2 = '400 24px Tajawal, sans-serif', F3 = '400 18px Tajawal, sans-serif';
   drawRuns(g, W / 2, H - 128, [
     { t: "المصحف", font: F1, dir: "rtl", color: green },
-    { t: " · ", font: F1, dir: "ltr", color: green },
+    { t: "·", font: F1, dir: "ltr", color: green, gap: 10 },
     { t: "Mohamed Alaa", font: F1, dir: "ltr", color: green },
   ]);
   drawRuns(g, W / 2, H - 88, [
-    { t: "النص والتلاوات من ", font: F2, dir: "rtl", color: dark ? "#9aa89a" : "#8b7f68" },
+    { t: "النص والتلاوات من", font: F2, dir: "rtl", color: dark ? "#9aa89a" : "#8b7f68", gap: 12 },
     { t: "Quran Foundation", font: F2, dir: "ltr", color: dark ? "#9aa89a" : "#8b7f68" },
   ]);
   g.globalAlpha = .7;
