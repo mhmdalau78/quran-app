@@ -113,7 +113,7 @@ async function loadAudio() {
   $("audio").pause(); $("audio").removeAttribute("src"); $("audio").load();
   if (!id) return;
   try {
-    const d = await api("type=audio&id=" + id);
+    const d = await api("type=audio&id=" + id + "&chapter=" + c.id);
     const f = d.audio_files.find(a => a.chapter_id === c.id);
     if (c === current && id === $("reciter").value && f) $("audio").src = f.audio_url;
   } catch { fail(); }
