@@ -1149,12 +1149,12 @@ async function openVerseSheet(key) {
   const tf = document.createElement("div"); tf.className = "vs-tf"; tf.textContent = "جاري تحميل التفسير…";
   const acts = document.createElement("div"); acts.className = "vs-acts";
   const mk = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; acts.append(b); return b; };
-  mk("نسخ", "", async () => {
+  const cpBtn = mk("نسخ", "", async () => {
     const line = txt + "\n(" + name + ": " + ar(vn) + ")";
     try { await navigator.clipboard.writeText(line); } catch {
       const ta = document.createElement("textarea"); ta.value = line; document.body.append(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove();
     }
-    mk.textContent = "تم النسخ";
+    cpBtn.textContent = "تم النسخ";
   });
   const bm = mk(isMarked(sId, vn) ? "إزالة العلامة" : "علامة مرجعية", "", () => {
     toggleMark(sId, vn, name, txt);
