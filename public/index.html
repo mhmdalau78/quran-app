@@ -113,7 +113,7 @@ body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-sh
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager,body.mushaf-trial #pagehead,body.mushaf-trial #trialLink{display:none!important}
 body.mushaf-trial #back{position:fixed;top:6px;inset-inline-start:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
 body.mushaf-trial #theme{position:fixed;top:6px;inset-inline-end:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
-body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:transparent;box-shadow:none;font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.055em .020em .045em;box-sizing:border-box;position:relative}
+body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:transparent;box-shadow:none;font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.085em .020em .075em;box-sizing:border-box;position:relative}
 :root[data-theme="dark"] body.mushaf-trial #mushaf{--pill:rgba(255,255,255,.07);box-shadow:none}
 
 .mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.02em;margin-bottom:.012em}
@@ -159,6 +159,19 @@ footer .credit{color:var(--green);opacity:.8;font-size:.68rem;letter-spacing:.01
 .tafsir{font-family:Tajawal,sans-serif;font-size:.95rem;line-height:1.95;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 14px;color:var(--ink);text-align:right;transition:background-color .45s ease,border-color .45s ease}
 .tafsir .src{display:block;margin-top:8px;font-size:.75rem;color:var(--gold)}
 .tafsir .close{float:left;background:none;border:0;padding:0 4px;color:var(--gold);font-size:.8rem;font-family:Tajawal,sans-serif}
+.vs-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;opacity:0;transition:opacity .2s ease}
+.vs-back.on{opacity:1}
+.vs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--card);color:var(--ink);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:76vh;overflow:auto;-webkit-overflow-scrolling:touch;transform:translateY(102%);transition:transform .22s ease;font-family:Tajawal,sans-serif;direction:rtl;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+.vs-sheet.on{transform:none}
+.vs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.vs-ref{font-size:1rem;font-weight:700;color:var(--green)}
+.vs-x{background:none;border:0;color:var(--gold);font-size:1.1rem;cursor:pointer;padding:6px 10px;line-height:1}
+.vs-text{font-family:"Amiri Quran Local","Amiri Quran","KFGQPC HAFS",serif;font-size:1.22rem;line-height:2.05;text-align:right;margin:2px 0 12px;color:var(--ink)}
+.vs-tf{font-size:.95rem;line-height:1.95;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;color:var(--ink)}
+.vs-tf .src{display:block;margin-top:8px;font-size:.75rem;color:var(--gold)}
+.vs-acts{display:flex;flex-wrap:wrap;gap:8px}
+.vs-acts button{flex:1 1 45%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px 8px;font-family:Tajawal,sans-serif;font-size:.92rem;cursor:pointer}
+.vs-acts button.g{background:var(--green);color:var(--card);border-color:transparent}
 footer .attr{opacity:.65}
 </style>
 </head>
@@ -358,10 +371,10 @@ function fitMushafPage() {
     for (const k of r.children) wsum += k.getBoundingClientRect().width;
     maxNat = Math.max(maxNat, wsum);
   }
-  const fs = Math.max(7, 20 * innerW * 0.985 / Math.max(1, maxNat));
+  const fs = Math.max(7, 20 * innerW * 0.915 / Math.max(1, maxNat));
   body.style.fontSize = fs.toFixed(2) + "px";
   const cap = rows.length <= 12 ? 4.0 : 1.95;
-  const lh = Math.min(cap, Math.max(1.30, (body.clientHeight / rows.length) / fs));
+  const lh = Math.min(cap, Math.max(1.42, (body.clientHeight / rows.length) / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   // توزيع الفراغ بين الكلمات بحد أقصى، وبعد كده السطر يتوسّط بدل ما يتمطّط
   const maxGap = fs * 0.95;
@@ -400,6 +413,7 @@ async function renderWordsPage(d, wanted) {
   ]);
 
   const lines = new Map(), texts = new Map();
+  window.MP_TEXTS = texts;
   for (const v of verses) {
     texts.set(v.verse_key, v.text_uthmani || "");
     for (const w of (v.words || [])) {
@@ -453,10 +467,13 @@ async function renderWordsPage(d, wanted) {
         if (w.char_type_name === "end") {
           sp.className = "mp-end";
           sp.append(rosetteMarker(Number(w.vn).toLocaleString("ar-EG")));
-          openFor(sp, w.key, w.vn);
+          sp.style.cursor = "pointer";
+          sp.onclick = () => openVerseSheet(w.key);
         } else {
           sp.style.fontFamily = "p" + wanted;
           sp.textContent = w.code_v2 || w.code_v1 || "";
+          sp.style.cursor = "pointer";
+          sp.onclick = () => openVerseSheet(w.key);
         }
         row.append(sp);
       }
@@ -1101,6 +1118,64 @@ function finishShare(cv, c, v) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, "image/png");
+}
+
+// ===== ورقة تفاصيل الآية في وضع المصحف: المرجع + التفسير + الإجراءات =====
+let vsBack = null, vsBox = null;
+function closeVerseSheet() {
+  const b = vsBack, s = vsBox;
+  if (!b) return;
+  vsBack = vsBox = null;
+  b.classList.remove("on"); if (s) s.classList.remove("on");
+  setTimeout(() => { b.remove(); if (s) s.remove(); }, 240);
+}
+async function openVerseSheet(key) {
+  const parts = String(key).split(":");
+  const sId = Number(parts[0]), vn = Number(parts[1]);
+  if (!(sId >= 1 && sId <= 114 && vn >= 1)) return;
+  const ch = chapters.find(c => c.id === sId) || {};
+  const name = ch.name_arabic || ("سورة " + sId);
+  const txt = (window.MP_TEXTS && window.MP_TEXTS.get(key)) || "";
+  const ar = n => Number(n).toLocaleString("ar-EG");
+  closeVerseSheet();
+  const back = document.createElement("div"); back.className = "vs-back"; back.onclick = closeVerseSheet;
+  const box = document.createElement("div"); box.className = "vs-sheet"; box.setAttribute("role", "dialog");
+  const head = document.createElement("div"); head.className = "vs-head";
+  const ref = document.createElement("div"); ref.className = "vs-ref";
+  ref.textContent = name + " · الآية " + ar(vn);
+  const x = document.createElement("button"); x.type = "button"; x.className = "vs-x"; x.textContent = "✕"; x.setAttribute("aria-label", "إغلاق"); x.onclick = closeVerseSheet;
+  head.append(ref, x);
+  const vt = document.createElement("div"); vt.className = "vs-text"; vt.textContent = txt;
+  const tf = document.createElement("div"); tf.className = "vs-tf"; tf.textContent = "جاري تحميل التفسير…";
+  const acts = document.createElement("div"); acts.className = "vs-acts";
+  const mk = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; acts.append(b); return b; };
+  mk("نسخ", "", async () => {
+    const line = txt + "\n(" + name + ": " + ar(vn) + ")";
+    try { await navigator.clipboard.writeText(line); } catch {
+      const ta = document.createElement("textarea"); ta.value = line; document.body.append(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove();
+    }
+    mk.textContent = "تم النسخ";
+  });
+  const bm = mk(isMarked(sId, vn) ? "إزالة العلامة" : "علامة مرجعية", "", () => {
+    toggleMark(sId, vn, name, txt);
+    bm.textContent = isMarked(sId, vn) ? "إزالة العلامة" : "علامة مرجعية";
+  });
+  mk("مشاركة كصورة", "", () => { shareVerseImage(ch, { verse_number: vn, verse_key: key, text_uthmani: txt }); });
+  mk("▶ تشغيل من هنا", "g", () => { closeVerseSheet(); startVersePlayback(key); });
+  mk("إغلاق", "", closeVerseSheet);
+  box.append(head, vt, tf, acts);
+  document.body.append(back, box);
+  vsBack = back; vsBox = box;
+  requestAnimationFrame(() => { back.classList.add("on"); box.classList.add("on"); });
+  try {
+    const d = await api("type=tafsir&id=" + sId + "&chapter=" + vn);
+    tf.textContent = d.tafsir || "مفيش تفسير متاح للآية دي.";
+    const src = document.createElement("span"); src.className = "src";
+    src.textContent = "المصدر: " + (d.source || "التفسير الميسر") + " — من تفاسير Quran.com";
+    tf.append(src);
+  } catch {
+    tf.textContent = "التفسير مش متاح دلوقتي. اتأكد من النت وجرّب تاني.";
+  }
 }
 
 function openSheet(wrap, c, v) {
