@@ -388,6 +388,93 @@ let sheet = null;
 function closeSheet() {
   if (sheet) { sheet.remove(); sheet = null; }
 }
+// ===== مشاركة الآية كصورة =====
+function shareVerseImage(c, v) {
+  const cs = getComputedStyle(document.body);
+  const card = cs.getPropertyValue("--card").trim() || "#fffdf7";
+  const ink = cs.getPropertyValue("--ink").trim() || "#17251e";
+  const green = cs.getPropertyValue("--green").trim() || "#0b4a3a";
+  const gold = cs.getPropertyValue("--gold").trim() || "#9a7620";
+
+  const W = 1080, H = 1350, PAD = 90;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+
+  g.fillStyle = card; g.fillRect(0, 0, W, H);
+  g.strokeStyle = gold; g.lineWidth = 4;
+  g.strokeRect(40, 40, W - 80, H - 80);
+  g.strokeStyle = green; g.lineWidth = 1;
+  g.strokeRect(58, 58, W - 116, H - 116);
+
+  g.direction = "rtl";
+  g.textAlign = "center";
+
+  // اسم السورة
+  g.fillStyle = green;
+  g.font = "700 44px Tajawal, sans-serif";
+  g.fillText("سورة " + c.name_arabic, W / 2, 190);
+
+  // خط ذهبي
+  g.strokeStyle = gold; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(W / 2 - 120, 220); g.lineTo(W / 2 + 120, 220); g.stroke();
+
+  // نص الآية
+  const maxW = W - PAD * 2;
+  let size = 62;
+  const words = String(v.text_uthmani || "").split(" ");
+  let lines = [];
+  const layout = () => {
+    g.font = size + 'px "KFGQPC HAFS", "Amiri Quran", serif';
+    lines = []; let cur = "";
+    for (const w of words) {
+      const t = cur ? cur + " " + w : w;
+      if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; }
+      else cur = t;
+    }
+    if (cur) lines.push(cur);
+  };
+  layout();
+  const lh = () => size * 1.95;
+  let total = lines.length * lh();
+  while (total > 720 && size > 34) { size -= 4; layout(); total = lines.length * lh(); }
+
+  g.fillStyle = ink;
+  let y = 400 + (720 - total) / 2;
+  for (const line of lines) { g.fillText(line, W / 2, y); y += lh(); }
+
+  // رقم الآية داخل دائرة ذهبية
+  const ny = Math.min(H - 250, y + 40);
+  g.strokeStyle = gold; g.lineWidth = 3;
+  g.beginPath(); g.arc(W / 2, ny - 14, 46, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = gold; g.font = "700 40px Tajawal, sans-serif";
+  g.fillText(Number(v.verse_number).toLocaleString("ar-EG"), W / 2, ny);
+
+  // التوقيع
+  g.fillStyle = green; g.font = "400 30px Tajawal, sans-serif";
+  g.fillText("المصحف", W / 2, H - 120);
+  g.globalAlpha = .65; g.font = "400 22px Tajawal, sans-serif";
+  g.fillText("النص من Quran Foundation", W / 2, H - 80);
+  g.globalAlpha = 1;
+
+  cv.toBlob(async blob => {
+    if (!blob) return;
+    const name = "ayah-" + c.id + "-" + v.verse_number + ".png";
+    const file = new File([blob], name, { type: "image/png" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "سورة " + c.name_arabic + " · آية " + v.verse_number });
+        return;
+      }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, "image/png");
+}
+
 function openSheet(wrap, c, v) {
   if (String(window.getSelection && window.getSelection().toString()).trim()) return;
   const already = sheet && sheet.dataset.v === String(v.verse_number) && sheet.dataset.s === String(c.id);
@@ -414,11 +501,15 @@ function openSheet(wrap, c, v) {
     label();
   };
 
+  const sh = document.createElement("button");
+  sh.type = "button"; sh.setAttribute("role", "menuitem"); sh.textContent = "مشاركة كصورة";
+  sh.onclick = () => { closeSheet(); shareVerseImage(c, v); };
+
   const cl = document.createElement("button");
   cl.type = "button"; cl.setAttribute("role", "menuitem"); cl.textContent = "إغلاق";
   cl.onclick = closeSheet;
 
-  box.append(tf, mk, cl);
+  box.append(tf, mk, sh, cl);
   document.body.append(box);
   // نثبته تحت الآية وجوّه الشاشة
   const bw = box.offsetWidth, bh = box.offsetHeight;
