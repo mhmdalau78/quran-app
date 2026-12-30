@@ -1145,7 +1145,7 @@ async function openVerseSheet(key) {
   ref.textContent = name + " · الآية " + ar(vn);
   const x = document.createElement("button"); x.type = "button"; x.className = "vs-x"; x.textContent = "✕"; x.setAttribute("aria-label", "إغلاق"); x.onclick = closeVerseSheet;
   head.append(ref, x);
-  const vt = document.createElement("div"); vt.className = "vs-text"; vt.textContent = txt;
+  const vt = document.createElement("div"); vt.className = "vs-text"; vt.textContent = txt || "…";
   const tf = document.createElement("div"); tf.className = "vs-tf"; tf.textContent = "جاري تحميل التفسير…";
   const acts = document.createElement("div"); acts.className = "vs-acts";
   const mk = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; acts.append(b); return b; };
@@ -1167,6 +1167,13 @@ async function openVerseSheet(key) {
   document.body.append(back, box);
   vsBack = back; vsBox = box;
   requestAnimationFrame(() => { back.classList.add("on"); box.classList.add("on"); });
+  if (!txt) {
+    try {
+      const dv = await api("type=key&id=" + encodeURIComponent(key));
+      const t = (dv.verse && dv.verse.text_uthmani) || "";
+      if (t) { vt.textContent = t; window.MP_TEXTS = window.MP_TEXTS || new Map(); window.MP_TEXTS.set(key, t); }
+    } catch {}
+  }
   try {
     const d = await api("type=tafsir&id=" + sId + "&chapter=" + vn);
     tf.textContent = d.tafsir || "مفيش تفسير متاح للآية دي.";
