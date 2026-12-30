@@ -109,18 +109,20 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 /* صفحة المصحف: ورقة كاملة زي المصحف المطبوع */
 body.mushaf-trial{background:var(--paper);overflow:hidden;height:100%;padding-bottom:0}
 html.mp-lock,html.mp-lock body{height:100%;overflow:hidden;overscroll-behavior:none}
-body.mushaf-trial main{max-width:none;padding:calc(48px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
+body.mushaf-trial main{max-width:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:0}
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager,body.mushaf-trial #pfoot,body.mushaf-trial #pcount,body.mushaf-trial #pagehead,body.mushaf-trial #trialLink{display:none!important}
-body.mushaf-trial #back{position:fixed;top:2px;inset-inline-start:6px;display:inline-flex;align-items:center;min-height:44px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.75;font-size:.95rem;padding:6px 16px;line-height:1.3;border-radius:999px;z-index:60}
-body.mushaf-trial #theme{position:fixed;top:2px;inset-inline-end:6px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.65;font-size:.9rem;padding:6px 14px;line-height:1.3;border-radius:999px;z-index:60}
+body.mushaf-trial #back,body.mushaf-trial #theme{display:none!important}
 body.mushaf-trial #mushaf{overflow:hidden;visibility:hidden;--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:transparent;box-shadow:none;font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.012em .035em .010em;box-sizing:border-box;position:relative}
 :root[data-theme="dark"] body.mushaf-trial #mushaf{--pill:rgba(255,255,255,.07);box-shadow:none}
 
 
-.mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.02em;margin-bottom:.012em}
+.mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:.008em}
+.mp-btn{font-family:Tajawal,sans-serif;font-size:13px;line-height:1;color:var(--ink);background:var(--pill);border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;opacity:.92;-webkit-tap-highlight-color:transparent}
+.mp-btn:active{opacity:.6}
+.mp-theme{min-width:38px;padding:0 8px;font-size:15px}
 .mp-pill{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.004em .042em;white-space:nowrap;opacity:.95}
-.mp-lines{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.mp-lines{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
 .mp-foot{flex:none;display:flex;justify-content:center;margin-top:.012em}
 .mp-pg{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.003em .032em;opacity:.95}
 #mushaf{color:var(--ink)}
@@ -361,8 +363,9 @@ function fitMushafPage() {
   const safeT = parseFloat(pcs.paddingTop) || 0, safeB = parseFloat(pcs.paddingBottom) || 0;
   const ratio = 1538 / 720;
   let topOffset = box.getBoundingClientRect().top;
-  if (!(topOffset >= 0) || topOffset > vh * 0.5) topOffset = 48 + safeT;
-  const h = Math.max(240, Math.min(vh - topOffset - safeB, vw * ratio)), w = vw;
+  if (!(topOffset >= 0) || topOffset > vh * 0.5) topOffset = safeT;
+  const FABZONE = 74; // مساحة فاضية تحت الورقة لزرار الصوت العايم
+  const h = Math.max(240, Math.min(vh - topOffset - safeB - FABZONE, vw * ratio)), w = vw;
   box.style.setProperty("--sw", w.toFixed(2) + "px");
   box.style.fontSize = w.toFixed(2) + "px";
   box.style.height = h.toFixed(2) + "px";
@@ -381,7 +384,7 @@ function fitMushafPage() {
   }
   const fs = Math.max(7, 20 * innerW * 0.978 / Math.max(1, maxNat));
   body.style.fontSize = fs.toFixed(2) + "px";
-  const cap = rows.length <= 12 ? 4.0 : 1.95;
+  const cap = rows.length <= 12 ? 4.0 : 2.12;
   const lh = Math.min(cap, Math.max(1.42, (body.clientHeight / rows.length) / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   // توزيع الفراغ بين الكلمات بحد أقصى، وبعد كده السطر يتوسّط بدل ما يتمطّط
@@ -459,7 +462,21 @@ async function renderWordsPage(d, wanted) {
   const sp2 = document.createElement("span");
   sp2.className = "mp-pill";
   sp2.textContent = chHead ? "سُورَةُ " + chHead.name_arabic : "";
-  top.append(jp, sp2);
+  const navB = document.createElement("button");
+  navB.type = "button";
+  navB.className = "mp-btn";
+  navB.textContent = "كل السور";
+  navB.onclick = (ev) => { ev.stopPropagation(); const b = $("back"); if (b) b.click(); };
+  const thB = document.createElement("button");
+  thB.type = "button";
+  thB.className = "mp-btn mp-theme";
+  const paintTh = () => {
+    thB.textContent = document.documentElement.dataset.theme === "dark" ? "\u2600\uFE0F" : "\uD83C\uDF19";
+    thB.setAttribute("aria-label", "تبديل الوضع الليلي");
+  };
+  paintTh();
+  thB.onclick = (ev) => { ev.stopPropagation(); const t = $("theme"); if (t) t.click(); paintTh(); };
+  top.append(navB, jp, sp2, thB);
   box.append(top);
 
   const body = document.createElement("div");
