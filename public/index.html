@@ -109,7 +109,7 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 /* صفحة المصحف: ورقة كاملة زي المصحف المطبوع */
 body.mushaf-trial{background:var(--paper);overflow:hidden;height:100%;padding-bottom:0}
 html.mp-lock,html.mp-lock body{height:100%;overflow:hidden;overscroll-behavior:none}
-body.mushaf-trial main{max-width:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body.mushaf-trial main{max-width:none;padding:calc(12px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
 body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:0}
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager,body.mushaf-trial #pfoot,body.mushaf-trial #pcount,body.mushaf-trial #pagehead,body.mushaf-trial #trialLink{display:none!important}
 body.mushaf-trial #back,body.mushaf-trial #theme{display:none!important}
@@ -363,8 +363,8 @@ function fitMushafPage() {
   const safeT = parseFloat(pcs.paddingTop) || 0, safeB = parseFloat(pcs.paddingBottom) || 0;
   const ratio = 1538 / 720;
   let topOffset = box.getBoundingClientRect().top;
-  if (!(topOffset >= 0) || topOffset > vh * 0.5) topOffset = safeT;
-  const FABZONE = 74; // مساحة فاضية تحت الورقة لزرار الصوت العايم
+  if (!(topOffset >= 0) || topOffset > vh * 0.5) topOffset = 12 + safeT;
+  const FABZONE = 62; // مساحة فاضية تحت الورقة لزرار الصوت العايم (بعد ما خدنا ١٢ بكسل فوق)
   const h = Math.max(240, Math.min(vh - topOffset - safeB - FABZONE, vw * ratio)), w = vw;
   box.style.setProperty("--sw", w.toFixed(2) + "px");
   box.style.fontSize = w.toFixed(2) + "px";
