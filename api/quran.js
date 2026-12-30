@@ -1,0 +1,50 @@
+// السيرفر: المفاتيح بتفضل هنا ومش بتوصل للمتصفح
+const PRE = process.env.QF_ENV === "prelive";
+const AUTH = PRE ? "https://prelive-oauth2.quran.foundation" : "https://oauth2.quran.foundation";
+const API = PRE ? "https://apis-prelive.quran.foundation" : "https://apis.quran.foundation";
+let cache = { token: null, until: 0 };
+
+async function getToken() {
+  if (cache.token && Date.now() < cache.until) return cache.token;
+  const basic = Buffer.from(`${process.env.QF_CLIENT_ID}:${process.env.QF_CLIENT_SECRET}`).toString("base64");
+  for (const scope of ["content", "content.quran.read content.audio.read content.metadata.read"]) {
+    const r = await fetch(`${AUTH}/oauth2/token`, {
+      method: "POST",
+      headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "client_credentials", scope }),
+    });
+    if (r.ok) {
+      const d = await r.json();
+      cache = { token: d.access_token, until: Date.now() + (d.expires_in - 60) * 1000 };
+      return cache.token;
+    }
+  }
+  throw new Error("token");
+}
+
+// الطلبات المسموحة بس
+function buildPath({ type, id, page }) {
+  const n = Number(id), p = Number(page) || 1;
+  const fields = "fields=text_uthmani";
+  if (type === "chapters") return "chapters?language=ar";
+  if (type === "reciters") return "resources/chapter_reciters?language=ar";
+  if (type === "basmala") return `verses/by_key/1:1?${fields}`;
+  if (type === "verses" && n >= 1 && n <= 114) return `verses/by_chapter/${n}?${fields}&per_page=50&page=${p}`;
+  if (type === "audio" && n >= 1) return `chapter_reciters/${n}/audio_files`;
+  return null;
+}
+
+module.exports = async (req, res) => {
+  const path = buildPath(req.query);
+  if (!path) return res.status(400).json({ error: "bad request" });
+  try {
+    const r = await fetch(`${API}/content/api/v4/${path}`, {
+      headers: { "x-auth-token": await getToken(), "x-client-id": process.env.QF_CLIENT_ID },
+    });
+    if (r.status === 401) cache = { token: null, until: 0 };
+    if (r.ok) res.setHeader("Cache-Control", "s-maxage=3600");
+    res.status(r.status).json(await r.json());
+  } catch (e) {
+    res.status(500).json({ error: "server" });
+  }
+};
