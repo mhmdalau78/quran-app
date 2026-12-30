@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.WebChromeClient;
@@ -111,6 +112,34 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
+        // المحتوى ما ينزلش تحت شريط الحالة ولا تحت أزرار التنقل
+        final FrameLayout contentRoot = root;
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                int top, bottom, left, right;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    android.graphics.Insets bars = insets.getInsets(
+                            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    top = bars.top; bottom = bars.bottom; left = bars.left; right = bars.right;
+                } else {
+                    top = insets.getSystemWindowInsetTop();
+                    bottom = insets.getSystemWindowInsetBottom();
+                    left = insets.getSystemWindowInsetLeft();
+                    right = insets.getSystemWindowInsetRight();
+                }
+                contentRoot.setPadding(left, top, right, bottom);
+                return insets;
+            }
+        });
+
+        getWindow().setStatusBarColor(Color.parseColor("#0B1C16"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0B1C16"));
+        getWindow().getDecorView().setSystemUiVisibility(0); // أيقونات فاتحة على الخلفية الغامقة
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            getWindow().setNavigationBarDividerColor(Color.parseColor("#0B1C16"));
+        }
+
         if (saved != null) {
             web.restoreState(saved);
             hideSplash();
@@ -150,13 +179,46 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean backPending = false;
+
+    // الرجوع: لو إحنا جوه صفحة سورة نرجع لقائمة السور، ولو إحنا في القائمة نقفل التطبيق
+    private static final String BACK_SCRIPT =
+        "(function(){try{" +
+        "var reader=document.getElementById('reader');" +
+        "var inReader=!!reader && !reader.hidden;" +
+        "if(inReader){var b=document.getElementById('back');" +
+        "if(b){b.click();return 'handled';}" +
+        "var home=document.getElementById('home');" +
+        "if(home){home.hidden=false;if(reader)reader.hidden=true;return 'handled';}" +
+        "}" +
+        "return 'exit';" +
+        "}catch(e){return 'exit';}})()";
+
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
+        if (web == null) {
+            super.onBackPressed();
             return;
         }
-        super.onBackPressed();
+        if (backPending) {
+            return;
+        }
+        backPending = true;
+        web.evaluateJavascript(BACK_SCRIPT, new android.webkit.ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String value) {
+                backPending = false;
+                boolean handled = value != null && value.contains("handled");
+                if (handled) {
+                    return;
+                }
+                if (web != null && web.canGoBack()) {
+                    web.goBack();
+                    return;
+                }
+                finish();
+            }
+        });
     }
 
     @Override
