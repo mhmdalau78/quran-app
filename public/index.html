@@ -113,7 +113,7 @@ body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-sh
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager,body.mushaf-trial #pagehead,body.mushaf-trial #trialLink{display:none!important}
 body.mushaf-trial #back{position:fixed;top:6px;inset-inline-start:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
 body.mushaf-trial #theme{position:fixed;top:6px;inset-inline-end:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
-body.mushaf-trial #mushaf{--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:var(--paper);box-shadow:0 6px 26px rgba(0,0,0,.18);font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.055em .036em .045em;box-sizing:border-box;position:relative}
+body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:var(--paper);box-shadow:0 6px 26px rgba(0,0,0,.18);font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.055em .036em .045em;box-sizing:border-box;position:relative}
 :root[data-theme="dark"] body.mushaf-trial #mushaf{--pill:rgba(255,255,255,.07);box-shadow:0 6px 26px rgba(0,0,0,.5)}
 
 .mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.02em;margin-bottom:.012em}
@@ -122,7 +122,7 @@ body.mushaf-trial #mushaf{--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspe
 .mp-foot{flex:none;display:flex;justify-content:center;margin-top:.012em}
 .mp-pg{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.003em .032em;opacity:.95}
 #mushaf{color:var(--ink)}
-.mp-line{display:flex;justify-content:space-between;align-items:baseline;font-size:1em;line-height:1.49;white-space:nowrap}
+.mp-line{display:flex;justify-content:space-between;align-items:baseline;font-size:1em;line-height:1.49;white-space:nowrap;max-width:100%;overflow:hidden}
 .mp-line>span{display:block;white-space:nowrap;flex:0 0 auto}
 
 .mp-bsm{display:block;text-align:center;line-height:1.35;font-size:1em;padding:.004em 0}
@@ -343,13 +343,30 @@ function fitMushafPage() {
   if (!body) return;
   const rows = [...body.children];
   const innerW = body.clientWidth;
+  // قياس العرض الطبيعي للسطر (مش عرض الصندوق): بنفك الـ flex مؤقتًا
   body.style.fontSize = "20px";
+  const saved = rows.map(r => [r.style.display, r.style.justifyContent, r.style.overflow]);
+  for (const r of rows) { r.style.display = "block"; r.style.justifyContent = ""; r.style.overflow = "visible"; }
   let maxNat = 0;
   for (const r of rows) maxNat = Math.max(maxNat, r.scrollWidth);
-  const fs = Math.max(7, 20 * innerW * 0.995 / Math.max(1, maxNat));
+  rows.forEach((r, i) => { r.style.display = saved[i][0]; r.style.justifyContent = saved[i][1]; r.style.overflow = saved[i][2]; });
+  const fs = Math.max(7, 20 * innerW * 0.985 / Math.max(1, maxNat));
   body.style.fontSize = fs.toFixed(2) + "px";
-  const lh = Math.min(1.95, Math.max(1.30, (body.clientHeight / rows.length) / fs));
+  const cap = rows.length <= 12 ? 4.0 : 1.95;
+  const lh = Math.min(cap, Math.max(1.30, (body.clientHeight / rows.length) / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
+  // توزيع الفراغ بين الكلمات بحد أقصى، وبعد كده السطر يتوسّط بدل ما يتمطّط
+  const maxGap = fs * 0.42;
+  for (const r of rows) {
+    if (r.classList.contains("mp-bsm") || r.classList.contains("mp-band")) continue;
+    const kids = [...r.children];
+    if (kids.length < 2) { r.style.justifyContent = "center"; continue; }
+    const nat = kids.reduce((s2, k) => s2 + k.getBoundingClientRect().width, 0);
+    const extra = innerW - nat;
+    if (extra <= 0) { r.style.justifyContent = "flex-start"; continue; }
+    const gap = extra / (kids.length - 1);
+    r.style.justifyContent = gap > maxGap ? "center" : "space-between";
+  }
   const bsm = body.querySelector(".mp-bsm");
   if (bsm) {
     bsm.style.fontSize = fs.toFixed(2) + "px";
