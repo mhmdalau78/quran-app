@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>المصحف</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
-<link rel="preload" href="/fonts/amiri-quran.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="fonts/amiri-quran.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/kfgqpc-uthmanic-hafs.otf" as="font" type="font/otf" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f5f2e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#072019" media="(prefers-color-scheme: dark)">
@@ -19,8 +19,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
-@font-face{font-family:"KFGQPC HAFS";src:url("/fonts/kfgqpc-uthmanic-hafs.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Amiri Quran Local";src:url("/fonts/amiri-quran.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"KFGQPC HAFS";src:url("fonts/kfgqpc-uthmanic-hafs.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Amiri Quran Local";src:url("fonts/amiri-quran.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 /* الهوية: ألوان مستخرجة من دليل الهوية — رمل، أرجواني، أخضر داكن، وردي، ذهبي مطفأ */
 :root[data-theme="light"]{color-scheme:light;--bg:#f6f2e7;--bg2:#efe8d8;--card:#fffdf6;--ink:#16241d;--green:#1e4d3b;--gold:#8f6d22;--line:#e3dbc6;--paper:#f8f1dd}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0b1c16;--bg2:#07140f;--card:#122a21;--ink:#f1ead9;--green:#c9a961;--gold:#c8a25b;--line:#1f3a2e;--paper:#10231b}
@@ -244,11 +244,52 @@ try { marks = JSON.parse(localStorage.getItem("marks") || "[]") || []; } catch {
 const saveMarks = () => { try { localStorage.setItem("marks", JSON.stringify(marks)); } catch {} };
 const isMarked = (s, v) => marks.some(m => m.s === s && m.v === v);
 
+// مصدر بديل للبيانات: لو السيرفر بتاعنا مش موجود (نسخة معاينة على GitHub Pages مثلًا)
+// بنقرأ من واجهة Quran Foundation العامة اللي بتسمح بالقراءة من أي أصل
+const V4 = "https://api.quran.com/api/v4/";
+function v4url(q) {
+  const p = new URLSearchParams(q), t = p.get("type");
+  const id = p.get("id") || "", n = Number(id), c = Number(p.get("chapter")), key = p.get("key") || "";
+  if (t === "pagewords") return V4 + "verses/by_page/" + Number(id) + "?words=true&mushaf=1&per_page=50&word_fields=code_v1,code_v2,text_qpc_hafs,line_number,page_number&fields=juz_number,hizb_number,verse_key";
+  if (t === "page") return V4 + "verses/by_page/" + Number(id) + "?fields=text_uthmani&per_page=all";
+  if (t === "chapters") return V4 + "chapters?language=ar";
+  if (t === "reciters") return V4 + "resources/chapter_reciters?language=ar";
+  if (t === "basmala") return V4 + "verses/by_key/1:1?fields=text_uthmani";
+  if (t === "key") return V4 + "verses/by_key/" + encodeURIComponent(key || id) + "?fields=text_uthmani,page_number";
+  if (t === "verses") return V4 + "verses/by_chapter/" + n + "?fields=text_uthmani&per_page=50&page=" + (Number(p.get("page")) || 1);
+  if (t === "audio") return V4 + "chapter_recitations/" + n + "/" + c;
+  if (t === "ayat") return V4 + "recitations/" + n + "/by_ayah/" + encodeURIComponent(key);
+  return null;
+}
+async function apiFallback(q) {
+  const p = new URLSearchParams(q);
+  if (p.get("type") === "tafsir") {
+    const s = Number(p.get("id")), a = Number(p.get("chapter"));
+    const r = await fetch("https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-muyassar/" + s + "/" + a + ".json");
+    if (!r.ok) throw new Error("tafsir " + r.status);
+    const d = await r.json();
+    return { tafsir: d.text || "", source: "التفسير الميسر" };
+  }
+  const u = v4url(q);
+  if (!u) throw new Error("no route");
+  const r = await fetch(u);
+  if (!r.ok) throw new Error(r.status);
+  let d = await r.json();
+  if (p.get("type") === "audio" && d && d.audio_file) d = { audio_files: [d.audio_file] };
+  return d;
+}
+
 async function api(q) {
   $("msg").textContent = "جارٍ التحميل…";
-  const r = await fetch("/api/quran?" + q);
-  if (!r.ok) throw new Error(r.status);
-  const d = await r.json();
+  let d = null;
+  try {
+    const r = await fetch("/api/quran?" + q);
+    if (r.ok) d = await r.json();
+  } catch {}
+  if (!d) {
+    try { d = await apiFallback(q); }
+    catch (e) { $("msg").textContent = ""; throw e; }
+  }
   $("msg").textContent = "";
   return d;
 }
