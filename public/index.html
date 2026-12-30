@@ -862,9 +862,9 @@ document.addEventListener("touchend", e => {
   if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
   if (dt > 900) return;
   if ($("reader").hidden) return;
-  if (dx < 0) {                              // يمين ← شمال: الصفحة اللي بعدها
+  if (dx > 0) {                              // السحب لليمين: الصفحة اللي بعدها
     if (page < TOTAL_PAGES) turnPage(1);
-  } else {                                   // شمال ← يمين: الصفحة اللي قبلها
+  } else {                                   // السحب للشمال: الصفحة اللي قبلها
     if (page > 1) turnPage(-1);
   }
 }, { passive: true });
