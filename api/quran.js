@@ -35,6 +35,20 @@ function buildPath({ type, id, page, chapter }) {
 }
 
 module.exports = async (req, res) => {
+  // التفسير الميسر من مجموعة بيانات مفتوحة (مرآة jsDelivr لتفاسير Quran.com)
+  if (req.query.type === "tafsir") {
+    const s = Number(req.query.id), a = Number(req.query.chapter);
+    if (!(s >= 1 && s <= 114 && a >= 1)) return res.status(400).json({ error: "bad request" });
+    try {
+      const r = await fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-muyassar/${s}/${a}.json`);
+      if (!r.ok) return res.status(r.status).json({ error: "tafsir" });
+      const d = await r.json();
+      res.setHeader("Cache-Control", "s-maxage=86400");
+      return res.status(200).json({ tafsir: d.text || "", source: "التفسير الميسر" });
+    } catch {
+      return res.status(500).json({ error: "server" });
+    }
+  }
   const path = buildPath(req.query);
   if (!path) return res.status(400).json({ error: "bad request" });
   try {
