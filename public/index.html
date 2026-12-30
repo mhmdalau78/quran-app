@@ -107,7 +107,8 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 #trialLink{display:block;width:100%;margin:0 0 12px;background:transparent;color:var(--green);border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-family:Tajawal,sans-serif;font-size:.85rem;cursor:pointer;opacity:.9}
 #mushaf.mushaf-lines{text-align:initial;word-spacing:0}
 /* صفحة المصحف: ورقة كاملة زي المصحف المطبوع */
-body.mushaf-trial{background:var(--paper);overflow-x:hidden}
+body.mushaf-trial{background:var(--paper);overflow:hidden;height:100%;padding-bottom:0}
+html.mp-lock,html.mp-lock body{height:100%;overflow:hidden;overscroll-behavior:none}
 body.mushaf-trial main{max-width:none;padding:calc(48px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
 body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:0}
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager,body.mushaf-trial #pfoot,body.mushaf-trial #pcount,body.mushaf-trial #pagehead,body.mushaf-trial #trialLink{display:none!important}
@@ -324,6 +325,7 @@ async function openPage(p, focusKey) {
   try { localStorage.setItem("lastPage", page); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
   document.body.classList.toggle("mushaf-trial", !!window.USE_WORD_PAGE);
+  document.documentElement.classList.toggle("mp-lock", !!window.USE_WORD_PAGE);
   if (window.USE_WORD_PAGE && chosen === null) { chosen = 0; applyPal(0); }
   setPlayerOpen(localStorage.getItem("playerOpen") === "1", false);
   $("mushaf").replaceChildren();
@@ -536,10 +538,16 @@ async function renderWordsPage(d, wanted) {
   box.append(foot);
 
   fitMushafPage();
-  box.style.visibility = "visible";
-  requestAnimationFrame(() => { fitMushafPage(); box.style.visibility = "visible"; });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMushafPage);
-  setTimeout(fitMushafPage, 400);
+  // نقيس تاني مرة واحدة بس بعد ما الخطوط تتحمّل، وقبل ما الصفحة تظهر: مفيش أي إعادة رسم بعد كده
+  const reveal = () => { fitMushafPage(); box.style.visibility = "visible"; };
+  if (document.fonts && document.fonts.ready) {
+    let done = false;
+    const once = () => { if (done) return; done = true; reveal(); };
+    document.fonts.ready.then(once);
+    setTimeout(once, 900);
+  } else {
+    reveal();
+  }
   return true;
 }
 
