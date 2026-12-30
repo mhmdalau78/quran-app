@@ -697,7 +697,7 @@ function setPlayerOpen(open, remember) {
   $("player").classList.toggle("open", !!open);
   document.body.classList.toggle("player-open", !!open);
   if (remember !== false) localStorage.setItem("playerOpen", open ? "1" : "0");
-  $("fab").hidden = !current || !!open || $("player").hidden;
+  $("fab").hidden = !!open || $("reader").hidden;
 }
 $("pHandle").onclick = () => setPlayerOpen(false);
 $("fab").onclick = () => setPlayerOpen(true);
