@@ -44,8 +44,10 @@ import java.net.URL;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_VERSION = "1.0.8";
-    private static final String START_URL = "https://quran-app-mido-443e.vercel.app/?appv=" + APP_VERSION;
+    private static final String APP_VERSION = "1.0.9";
+    private static final int BUILD_CODE = 12;
+    private static final String START_URL =
+            "https://quran-app-mido-443e.vercel.app/?appv=" + APP_VERSION + "&b=" + BUILD_CODE;
     private static final String HOST = "quran-app-mido-443e.vercel.app";
 
     private WebView web;
@@ -183,6 +185,13 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(0); // أيقونات فاتحة على الخلفية الغامقة
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             getWindow().setNavigationBarDividerColor(Color.parseColor("#0B1C16"));
+        }
+
+        // نسخة جديدة من التطبيق: نمسح كاش المستند مرة واحدة عشان ما يفتحش نسخة قديمة
+        int lastBuild = prefs.getInt("lastBuild", -1);
+        if (lastBuild != BUILD_CODE) {
+            web.clearCache(true);
+            prefs.edit().putInt("lastBuild", BUILD_CODE).apply();
         }
 
         if (saved != null) {
