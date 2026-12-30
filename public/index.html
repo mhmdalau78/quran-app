@@ -121,7 +121,8 @@ body.mushaf-trial #mushaf{overflow:hidden;visibility:hidden;--sw:360px;--pill:rg
 .mp-btn{font-family:Tajawal,sans-serif;font-size:13px;line-height:1;color:var(--ink);background:var(--pill);border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;opacity:.92;-webkit-tap-highlight-color:transparent}
 .mp-btn:active{opacity:.6}
 .mp-theme{min-width:38px;padding:0 8px;font-size:15px}
-.mp-pill{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.004em .042em;white-space:nowrap;opacity:.95}
+.mp-pill{font-family:Tajawal,sans-serif;font-size:14px;line-height:1.25;color:var(--ink);background:var(--pill);border-radius:999px;padding:5px 14px;white-space:nowrap;opacity:.95}
+.mp-pill.mp-name{font-size:17.5px;font-weight:700;padding:5px 18px;letter-spacing:0}
 .mp-lines{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
 .mp-foot{flex:none;display:flex;justify-content:center;margin-top:.012em}
 .mp-pg{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.003em .032em;opacity:.95}
@@ -501,7 +502,7 @@ async function renderWordsPage(d, wanted) {
   jp.className = "mp-pill";
   jp.textContent = "الجُزْءُ " + (JUZ_AR[jn - 1] || "");
   const sp2 = document.createElement("span");
-  sp2.className = "mp-pill";
+  sp2.className = "mp-pill mp-name";
   sp2.textContent = chHead ? "سُورَةُ " + chHead.name_arabic : "";
   const navB = document.createElement("button");
   navB.type = "button";
