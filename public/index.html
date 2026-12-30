@@ -915,6 +915,7 @@ themeBtn.onclick = () => {
   if (typeof syncThemeColor === "function") syncThemeColor();
   try { localStorage.setItem("theme", next); } catch {}
   paintTheme();
+};
 
 // اختيار اللون: لو اختار لون بيفضل ثابت، ولو اختار تلقائي بيرجع يتغير مع كل سورة
 // خلي شريط حالة الأندرويد ياخد نفس لون الباليت الحالي
@@ -974,7 +975,7 @@ document.addEventListener("click", e => {
   if (picker && !picker.contains(e.target) && !(e.target.closest && e.target.closest("#palBtn"))) closePicker();
 }, true);
 if (chosen !== null) applyPal(chosen);
-};
+syncThemeColor();
 paintTheme();
 const _mb = $("marksBtn"); if (_mb) _mb.onclick = () => showTab("marks");
 
