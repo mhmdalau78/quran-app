@@ -122,10 +122,10 @@ body.mushaf-trial #mushaf{--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspe
 .mp-foot{flex:none;display:flex;justify-content:center;margin-top:.012em}
 .mp-pg{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.003em .032em;opacity:.95}
 #mushaf{color:var(--ink)}
-.mp-line{display:block;font-size:1em;line-height:1.49;text-align:justify;text-align-last:justify;white-space:nowrap;text-justify:inter-word}
-.mp-line>span{display:inline;white-space:nowrap}
-.mp-line>span+span{margin-inline-start:.16em}
-.mp-bsm{text-align:center;text-align-last:center;line-height:1.35;font-size:1em;padding:.004em 0}
+.mp-line{display:flex;justify-content:space-between;align-items:baseline;font-size:1em;line-height:1.49;white-space:nowrap}
+.mp-line>span{display:block;white-space:nowrap;flex:0 0 auto}
+
+.mp-bsm{display:block;text-align:center;line-height:1.35;font-size:1em;padding:.004em 0}
 .mp-end{color:var(--gold);font-size:.92em}
 .vmark.rosette{width:1.42em;height:1.42em;vertical-align:-.30em;color:var(--green);margin:0 .04em}
 .mp-band{display:flex;align-items:center;justify-content:center;gap:.02em;font-family:Tajawal,sans-serif;color:var(--green);font-size:.0300em;line-height:1.7}
@@ -344,27 +344,11 @@ function fitMushafPage() {
   const rows = [...body.children];
   const innerW = body.clientWidth;
   body.style.fontSize = "20px";
-  const nat = rows.map(r => {
-    r.style.fontSize = "";
-    for (const sp of r.children) sp.style.marginInlineStart = "";
-    return r.scrollWidth;
-  });
-  const avg = nat.reduce((x, y) => x + y, 0) / Math.max(1, nat.length);
-  const byH = body.clientHeight / (rows.length * 1.55);
-  const fs = Math.max(7, Math.min(20 * innerW * 0.985 / avg, byH));
+  let maxNat = 0;
+  for (const r of rows) maxNat = Math.max(maxNat, r.scrollWidth);
+  const fs = Math.max(7, 20 * innerW * 0.995 / Math.max(1, maxNat));
   body.style.fontSize = fs.toFixed(2) + "px";
-  rows.forEach((r, i) => {
-    if (r.classList.contains("mp-bsm") || r.classList.contains("mp-band")) return;
-    const w = nat[i] * fs / 20;
-    const kids = [...r.children];
-    if (kids.length > 1 && w < innerW) {
-      const gap = (innerW - w) / (kids.length - 1);
-      for (const sp of kids.slice(1)) sp.style.marginInlineStart = gap.toFixed(2) + "px";
-    } else if (kids.length && w > innerW) {
-      r.style.fontSize = (fs * innerW / w * 0.995).toFixed(2) + "px";
-    }
-  });
-  const lh = Math.min(2.85, Math.max(1.30, (body.clientHeight / rows.length) / fs));
+  const lh = Math.min(1.95, Math.max(1.30, (body.clientHeight / rows.length) / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   const bsm = body.querySelector(".mp-bsm");
   if (bsm) {
@@ -491,6 +475,8 @@ async function renderWordsPage(d, wanted) {
 
   fitMushafPage();
   requestAnimationFrame(fitMushafPage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMushafPage);
+  setTimeout(fitMushafPage, 400);
   return true;
 }
 
