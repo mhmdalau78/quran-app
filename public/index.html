@@ -22,17 +22,17 @@
 @font-face{font-family:"KFGQPC HAFS";src:url("/fonts/kfgqpc-uthmanic-hafs.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Amiri Quran Local";src:url("/fonts/amiri-quran.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 /* الهوية: ألوان مستخرجة من دليل الهوية — رمل، أرجواني، أخضر داكن، وردي، ذهبي مطفأ */
-:root[data-theme="light"]{color-scheme:light;--bg:#f6f2e7;--bg2:#efe8d8;--card:#fffdf6;--ink:#16241d;--green:#1e4d3b;--gold:#8f6d22;--line:#e3dbc6}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1c16;--bg2:#07140f;--card:#122a21;--ink:#f1ead9;--green:#c9a961;--gold:#c8a25b;--line:#1f3a2e}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f2e7;--bg2:#efe8d8;--card:#fffdf6;--ink:#16241d;--green:#1e4d3b;--gold:#8f6d22;--line:#e3dbc6;--paper:#f8f1dd}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1c16;--bg2:#07140f;--card:#122a21;--ink:#f1ead9;--green:#c9a961;--gold:#c8a25b;--line:#1f3a2e;--paper:#10231b}
 /* خمس لوحات من دليل الهوية: الذهبي مطفأ دايمًا، والنص عالي التباين */
-:root[data-theme="light"][data-pal="1"]{--bg:#faf2e8;--bg2:#f3e6d6;--card:#fffaf3;--ink:#2b2018;--green:#8a5a3c;--gold:#8f6d22;--line:#ecdcc9}
-:root[data-theme="light"][data-pal="2"]{--bg:#f7f2f7;--bg2:#efe6f0;--card:#fffbfe;--ink:#241a26;--green:#6b4a7d;--gold:#8f6d22;--line:#e6d9e8}
-:root[data-theme="light"][data-pal="3"]{--bg:#fdf2f6;--bg2:#f7e6ed;--card:#fffafc;--ink:#2a1a20;--green:#a34a6c;--gold:#8f6d22;--line:#f0d9e3}
-:root[data-theme="light"][data-pal="4"]{--bg:#fbf6e9;--bg2:#f4ecd8;--card:#fffcf2;--ink:#2a2318;--green:#7d6428;--gold:#8f6d22;--line:#e9dfc6}
-:root[data-theme="dark"][data-pal="1"]{--bg:#1a1510;--bg2:#120e0a;--card:#241c15;--ink:#f3e9dc;--green:#d9b98a;--gold:#c8a25b;--line:#372a1f}
-:root[data-theme="dark"][data-pal="2"]{--bg:#16101b;--bg2:#0f0a13;--card:#1f1726;--ink:#f1e8f4;--green:#c2a4d4;--gold:#c8a25b;--line:#2e2437}
-:root[data-theme="dark"][data-pal="3"]{--bg:#1b1015;--bg2:#130b0e;--card:#251720;--ink:#f6e8ee;--green:#e3a0bb;--gold:#c8a25b;--line:#37222c}
-:root[data-theme="dark"][data-pal="4"]{--bg:#17130b;--bg2:#100d07;--card:#211b11;--ink:#f5eedd;--green:#d9bd82;--gold:#c8a25b;--line:#332a1a}
+:root[data-theme="light"][data-pal="1"]{--bg:#faf2e8;--bg2:#f3e6d6;--card:#fffaf3;--ink:#2b2018;--green:#8a5a3c;--gold:#8f6d22;--line:#ecdcc9;--paper:#faf2e0}
+:root[data-theme="light"][data-pal="2"]{--bg:#f7f2f7;--bg2:#efe6f0;--card:#fffbfe;--ink:#241a26;--green:#6b4a7d;--gold:#8f6d22;--line:#e6d9e8;--paper:#f8f0f4}
+:root[data-theme="light"][data-pal="3"]{--bg:#fdf2f6;--bg2:#f7e6ed;--card:#fffafc;--ink:#2a1a20;--green:#a34a6c;--gold:#8f6d22;--line:#f0d9e3;--paper:#fdf1f3}
+:root[data-theme="light"][data-pal="4"]{--bg:#fbf6e9;--bg2:#f4ecd8;--card:#fffcf2;--ink:#2a2318;--green:#7d6428;--gold:#8f6d22;--line:#e9dfc6;--paper:#fbf3dc}
+:root[data-theme="dark"][data-pal="1"]{--bg:#1a1510;--bg2:#120e0a;--card:#241c15;--ink:#f3e9dc;--green:#d9b98a;--gold:#c8a25b;--line:#372a1f;--paper:#1d1712}
+:root[data-theme="dark"][data-pal="2"]{--bg:#16101b;--bg2:#0f0a13;--card:#1f1726;--ink:#f1e8f4;--green:#c2a4d4;--gold:#c8a25b;--line:#2e2437;--paper:#1a1220}
+:root[data-theme="dark"][data-pal="3"]{--bg:#1b1015;--bg2:#130b0e;--card:#251720;--ink:#f6e8ee;--green:#e3a0bb;--gold:#c8a25b;--line:#37222c;--paper:#1e1218}
+:root[data-theme="dark"][data-pal="4"]{--bg:#17130b;--bg2:#100d07;--card:#211b11;--ink:#f5eedd;--green:#d9bd82;--gold:#c8a25b;--line:#332a1a;--paper:#1a1409}
 *{box-sizing:border-box}
 html{min-height:100%}
 body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px));transition:background-color .45s ease,color .45s ease,padding-bottom .28s ease}
@@ -103,7 +103,20 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 #fab::after{content:"♪"}
 #fab.playing{border-color:var(--green)}
 #resume{display:block;width:100%;margin-bottom:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:Tajawal,sans-serif;font-size:.95rem;cursor:pointer}
+#trialLink{display:block;width:100%;margin:0 0 12px;background:transparent;color:var(--green);border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-family:Tajawal,sans-serif;font-size:.85rem;cursor:pointer;opacity:.9}
 #mushaf.mushaf-lines{text-align:initial;word-spacing:0}
+/* صفحة المصحف: ورقة كاملة زي المصحف المطبوع */
+body.mushaf-trial{background:var(--paper)}
+body.mushaf-trial main{padding:6px 10px 4px}
+#pagehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 4px}
+#pagehead span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-family:Tajawal,sans-serif;font-size:.7rem;color:var(--ink);opacity:.8;background:transparent;white-space:nowrap}
+#mushaf{color:var(--ink)}
+.mp-line{line-height:1.62}
+.mp-bsm{font-family:"Amiri Quran Local","Amiri Quran",serif;font-size:.92em;color:var(--ink);opacity:.95}
+.mp-end{color:var(--green)}
+.vmark.rosette{width:1.5em;height:1.5em;vertical-align:-.36em;color:var(--green);margin:0 .08em}
+.pagefoot{display:flex;justify-content:center;margin:4px 0 0}
+#pfoot{border:1px solid var(--line);border-radius:999px;padding:0 12px;font-family:Tajawal,sans-serif;font-size:.72rem;color:var(--ink);opacity:.8}
 .mp-line{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;line-height:1.55}
 .mp-line>span{display:inline-block;flex:0 0 auto;white-space:nowrap}
 .mp-end{font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--gold)}
@@ -154,6 +167,7 @@ footer .attr{opacity:.65}
   <button class="tab" type="button" role="tab" data-tab="marks" aria-selected="false">العلامات</button>
 </div>
 <div id="list"></div>
+<button id="trialLink" type="button">معاينة صفحة المصحف (تجربة)</button>
 <div id="juzList" hidden></div>
 <div id="marksList" hidden></div>
 </section>
@@ -191,6 +205,9 @@ footer .attr{opacity:.65}
 const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
 let chapters = [], current = null, page = 1, basmala = "";
+// صفحة المصحف (خط QCF) لسه تجربة: بتتفتح بالرابط ?mushaf=1 أو من لينك المعاينة
+const TRIAL_MUSHAF = new URLSearchParams(location.search).get("mushaf") === "1" || localStorage.getItem("mushafTrial") === "1";
+window.USE_WORD_PAGE = TRIAL_MUSHAF;
 const TOTAL_PAGES = 604;
 
 // العلامات المرجعية بتتحفظ على الجهاز نفسه
@@ -281,6 +298,7 @@ async function openPage(p, focusKey) {
   page = Math.min(Math.max(1, Number(p) || 1), TOTAL_PAGES);
   try { localStorage.setItem("lastPage", page); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
+  document.body.classList.toggle("mushaf-trial", !!window.USE_WORD_PAGE);
   setPlayerOpen(localStorage.getItem("playerOpen") === "1", false);
   $("mushaf").replaceChildren();
   closeSheet();
@@ -310,7 +328,8 @@ function fitMushafPage() {
   box.style.fontSize = "20px";
   const widest = Math.max(...rows.map(r => [...r.children].reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)));
   const byWidth = widest > 0 ? 20 * box.clientWidth / widest * 0.99 : 20;
-  const avail = Math.max(240, window.innerHeight * 0.58);
+  const top = box.getBoundingClientRect().top;
+  const avail = Math.max(240, window.innerHeight - top - 96);
   const byHeight = avail / (rows.length * 1.55);
   box.style.fontSize = Math.max(9, Math.min(byWidth, byHeight)).toFixed(2) + "px";
 }
@@ -357,7 +376,7 @@ async function renderWordsPage(d, wanted) {
         const sp = document.createElement("span");
         if (w.char_type_name === "end") {
           sp.className = "mp-end";
-          sp.append(verseMarker(Number(w.vn).toLocaleString("ar-EG")));
+          sp.append(rosetteMarker(Number(w.vn).toLocaleString("ar-EG")));
           openFor(sp, w.key, w.vn);
         } else {
           sp.style.fontFamily = "p" + wanted;
@@ -399,7 +418,41 @@ async function renderWordsPage(d, wanted) {
   return true;
 }
 
-// علامة نهاية الآية: الرقم وحده بالذهبي بين نقطتين، بدون إطار — مكوّن واحد قابل للتبديل
+// وردة نهاية الآية: بتلات خضراء وإطار ذهبي والرقم جوّاها (للصفحة بخط المصحف)
+function rosetteMarker(label) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 44 44");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("vmark", "rosette");
+  const petals = document.createElementNS(NS, "g");
+  for (let i = 0; i < 8; i++) {
+    const a = (i * 45 + 22.5) * Math.PI / 180;
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", String(22 + 13.5 * Math.cos(a)));
+    c.setAttribute("cy", String(22 + 13.5 * Math.sin(a)));
+    c.setAttribute("r", "6.2");
+    c.setAttribute("fill", "currentColor");
+    c.setAttribute("opacity", "0.92");
+    petals.append(c);
+  }
+  const inner = document.createElementNS(NS, "circle");
+  inner.setAttribute("cx", "22"); inner.setAttribute("cy", "22"); inner.setAttribute("r", "12.4");
+  inner.setAttribute("fill", "var(--paper)");
+  inner.setAttribute("stroke", "var(--gold)");
+  inner.setAttribute("stroke-width", "1.5");
+  const t = document.createElementNS(NS, "text");
+  t.setAttribute("x", "22"); t.setAttribute("y", "26.6");
+  t.setAttribute("text-anchor", "middle");
+  t.setAttribute("font-size", "13");
+  t.setAttribute("font-weight", "700");
+  t.setAttribute("fill", "var(--green)");
+  t.textContent = label;
+  svg.append(petals, inner, t);
+  return svg;
+}
+
+// علامة نهاية الآية (الصفحة العادية): الرقم وحده بالذهبي بين نقطتين
 function verseMarker(label) {
   const wrap = document.createElement("span");
   wrap.className = "vmark";
@@ -1120,6 +1173,10 @@ if ("serviceWorker" in navigator) {
   });
 }
 $("reciter").onchange = () => { stopVerse(); loadAudio(); };
+$("trialLink").onclick = () => {
+  try { localStorage.setItem("mushafTrial", "1"); } catch {}
+  location.href = "/?mushaf=1" + (page > 1 ? "&page=" + page : "");
+};
 function setPlayerOpen(open, remember) {
   $("player").classList.toggle("open", !!open);
   document.body.classList.toggle("player-open", !!open);
@@ -1131,7 +1188,7 @@ $("fab").onclick = () => setPlayerOpen(true);
 $("dlBtn").onclick = downloadSurah;
 $("dlListBtn").onclick = () => { $("dlPanel").hidden = !$("dlPanel").hidden; renderDl(); };
 renderDl();
-$("back").onclick = () => { stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; document.body.classList.remove("player-open"); $("home").hidden = false; };
+$("back").onclick = () => { document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; document.body.classList.remove("player-open"); $("home").hidden = false; };
 
 (async () => {
   try {
@@ -1151,6 +1208,8 @@ $("back").onclick = () => { stopVerse(); $("audio").pause(); palette(0); $("read
     showTab(tab);
     let lastPage = 0;
     try { lastPage = Number(localStorage.getItem("lastPage")) || 0; } catch {}
+    const qp = Number(new URLSearchParams(location.search).get("page") || 0);
+    if (qp >= 1 && qp <= 604) { await openPage(qp); return; }
     if (lastPage > 1) { $("resume").hidden = false; $("resume").textContent = "متابعة من صفحة " + lastPage.toLocaleString("ar-EG"); $("resume").onclick = () => openPage(lastPage); }
   } catch { return fail(); }
   try {
