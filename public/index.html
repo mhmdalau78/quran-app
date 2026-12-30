@@ -357,7 +357,7 @@ function fitMushafPage() {
   const lh = Math.min(cap, Math.max(1.30, (body.clientHeight / rows.length) / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   // توزيع الفراغ بين الكلمات بحد أقصى، وبعد كده السطر يتوسّط بدل ما يتمطّط
-  const maxGap = fs * 0.42;
+  const maxGap = fs * 0.95;
   for (const r of rows) {
     if (r.classList.contains("mp-bsm") || r.classList.contains("mp-band")) continue;
     const kids = [...r.children];
