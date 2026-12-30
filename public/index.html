@@ -13,19 +13,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="المصحف">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
-:root{color-scheme:light;--bg:#f3f8f6;--bg2:#e9f2ee;--card:#fff;--ink:#10231f;--green:#0f6b57;--gold:#a87b1e;--line:#d5e5df}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1a17;--bg2:#091411;--card:#132621;--ink:#e8f1ee;--green:#5cc3a8;--gold:#d9b35b;--line:#24403a}}
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f8f6;--bg2:#e9f2ee;--card:#fff;--ink:#10231f;--green:#0f6b57;--gold:#a87b1e;--line:#d5e5df}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1a17;--bg2:#091411;--card:#132621;--ink:#e8f1ee;--green:#5cc3a8;--gold:#d9b35b;--line:#24403a}
 /* لوحات هادية بتتبدل مع كل سورة، والنص بيفضل عالي التباين */
-:root[data-pal="1"]{--bg:#faf6ee;--bg2:#f2e9d8;--card:#fffdf8;--ink:#231c12;--green:#7a5a1f;--gold:#9a6f1c;--line:#e8dcc6}
-:root[data-pal="2"]{--bg:#fbf4f5;--bg2:#f4e7ea;--card:#fffcfc;--ink:#241a1d;--green:#8a4a5a;--gold:#a2643f;--line:#eedde1}
-:root[data-pal="3"]{--bg:#f4f6fb;--bg2:#e8edf7;--card:#fefeff;--ink:#161a24;--green:#3f5a86;--gold:#8a6a33;--line:#dde3ef}
-:root[data-pal="4"]{--bg:#f5f8f2;--bg2:#e9f0e2;--card:#fdfefb;--ink:#1a2018;--green:#4e6b3c;--gold:#8a6b2a;--line:#e0e9d8}
-@media(prefers-color-scheme:dark){
-:root[data-pal="1"]{--bg:#17130d;--bg2:#110e08;--card:#211a12;--ink:#f2ece0;--green:#d9b877;--gold:#cfa95f;--line:#332a1d}
-:root[data-pal="2"]{--bg:#1a1215;--bg2:#130d0f;--card:#241a1e;--ink:#f4e9ec;--green:#e0a3b0;--gold:#d3a06a;--line:#3a2a2f}
-:root[data-pal="3"]{--bg:#10141c;--bg2:#0b0e14;--card:#171d28;--ink:#e9edf5;--green:#9db4dd;--gold:#cbb07a;--line:#26303f}
-:root[data-pal="4"]{--bg:#11160f;--bg2:#0c1009;--card:#181f16;--ink:#eaf0e6;--green:#a8c894;--gold:#c9b378;--line:#283322}}
+:root[data-theme="light"][data-pal="1"]{--bg:#faf6ee;--bg2:#f2e9d8;--card:#fffdf8;--ink:#231c12;--green:#7a5a1f;--gold:#9a6f1c;--line:#e8dcc6}
+:root[data-theme="light"][data-pal="2"]{--bg:#fbf4f5;--bg2:#f4e7ea;--card:#fffcfc;--ink:#241a1d;--green:#8a4a5a;--gold:#a2643f;--line:#eedde1}
+:root[data-theme="light"][data-pal="3"]{--bg:#f4f6fb;--bg2:#e8edf7;--card:#fefeff;--ink:#161a24;--green:#3f5a86;--gold:#8a6a33;--line:#dde3ef}
+:root[data-theme="light"][data-pal="4"]{--bg:#f5f8f2;--bg2:#e9f0e2;--card:#fdfefb;--ink:#1a2018;--green:#4e6b3c;--gold:#8a6b2a;--line:#e0e9d8}
+:root[data-theme="dark"][data-pal="1"]{--bg:#17130d;--bg2:#110e08;--card:#211a12;--ink:#f2ece0;--green:#d9b877;--gold:#cfa95f;--line:#332a1d}
+:root[data-theme="dark"][data-pal="2"]{--bg:#1a1215;--bg2:#130d0f;--card:#241a1e;--ink:#f4e9ec;--green:#e0a3b0;--gold:#d3a06a;--line:#3a2a2f}
+:root[data-theme="dark"][data-pal="3"]{--bg:#10141c;--bg2:#0b0e14;--card:#171d28;--ink:#e9edf5;--green:#9db4dd;--gold:#cbb07a;--line:#26303f}
+:root[data-theme="dark"][data-pal="4"]{--bg:#11160f;--bg2:#0c1009;--card:#181f16;--ink:#eaf0e6;--green:#a8c894;--gold:#c9b378;--line:#283322}
+:root[data-theme="light"][data-pal="5"]{--bg:#fbf5f0;--bg2:#f4e8dd;--card:#fffdfa;--ink:#241a12;--green:#9a4b2a;--gold:#a3702c;--line:#ecdfd2}
+:root[data-theme="light"][data-pal="6"]{--bg:#f2f7f8;--bg2:#e4eff1;--card:#fdfeff;--ink:#122024;--green:#1f6b74;--gold:#8a6a33;--line:#d7e6e8}
+:root[data-theme="light"][data-pal="7"]{--bg:#f8f4f8;--bg2:#efe7ef;--card:#fffdfe;--ink:#201824;--green:#6a4a86;--gold:#8a6a33;--line:#e6dce9}
+:root[data-theme="dark"][data-pal="5"]{--bg:#17100c;--bg2:#110b08;--card:#211710;--ink:#f4ece3;--green:#e0a678;--gold:#d0a56a;--line:#33241a}
+:root[data-theme="dark"][data-pal="6"]{--bg:#0b1618;--bg2:#081113;--card:#122123;--ink:#e6f0f1;--green:#7fc6cc;--gold:#c9b378;--line:#1f3234}
+:root[data-theme="dark"][data-pal="7"]{--bg:#14101a;--bg2:#0e0b13;--card:#1c1723;--ink:#f0eaf4;--green:#c0a3d8;--gold:#cbb07a;--line:#2c2437}
 *{box-sizing:border-box}
 html{min-height:100%}
 body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:110px;transition:background-color .45s ease,color .45s ease}
@@ -48,6 +54,17 @@ button{cursor:pointer}
 .sheet button{background:none;border:0;padding:11px 14px;text-align:right;color:var(--ink);font-family:Tajawal,sans-serif;font-size:.95rem;border-radius:8px}
 .sheet button:hover,.sheet button:focus-visible{background:var(--line)}
 .v.hl{background:rgba(168,123,30,.14);background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:8px;transition:background-color .6s ease}
+.top{position:relative;display:flex;align-items:center;justify-content:center}
+.top #theme{position:absolute;left:0;top:0;font-size:.8rem;padding:8px 12px;color:var(--green);border-color:var(--line)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.pager button{flex:0 0 auto;font-size:.9rem}
+.pager button:disabled{opacity:.35;cursor:default}
+#pcount{color:var(--green);font-weight:700;font-size:.9rem}
+.top #palBtn{position:absolute;right:0;top:0;font-size:.8rem;padding:8px 12px;color:var(--green);border-color:var(--line)}
+.picker{position:fixed;z-index:70;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;gap:8px;width:196px;font-family:Tajawal,sans-serif}
+.picker button{border-radius:10px;padding:0;width:34px;height:34px;border:2px solid var(--line)}
+.picker button.on{border-color:var(--ink)}
+.picker .auto{width:100%;height:auto;padding:9px;font-size:.85rem;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px}
 #verses{font-family:"Amiri Quran",serif;font-size:1.8rem;line-height:2.6;text-align:justify;word-spacing:.04em}
 #reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:12px;transition:background-color .45s ease,border-color .45s ease}
 #reader #back{margin-bottom:8px}
@@ -69,7 +86,7 @@ footer .attr{opacity:.65}
 </head>
 <body>
 <main>
-<h1>المصحف</h1>
+<header class="top"><h1>المصحف</h1><button id="theme" type="button" aria-label="تبديل الوضع الليلي"></button><button id="palBtn" type="button" aria-label="اختيار الألوان">الألوان</button></header>
 <p id="msg" role="status">جاري التحميل…</p>
 <section id="home">
 <button id="resume" hidden></button>
@@ -83,7 +100,11 @@ footer .attr{opacity:.65}
 <button id="back">كل السور</button>
 <h2 id="name"></h2>
 <div id="verses" translate="no"></div>
-<button id="more" hidden>آيات أكتر</button>
+<div id="pager" class="pager" hidden>
+<button id="prev" type="button">‹ السابق</button>
+<span id="pcount"></span>
+<button id="next" type="button">التالي ›</button>
+</div>
 </section>
 <footer>
 <p class="credit">© <span id="year">2026</span> Mohamed Alaa · design and code</p>
@@ -116,8 +137,12 @@ async function api(q) {
 const fail = () => $("msg").textContent = "التحميل فشل. اتأكد من النت والمفاتيح وجرّب تاني.";
 
 // لون الصفحة بيتغير بهدوء مع كل سورة
-const PALETTES = 5;
-const palette = id => document.documentElement.dataset.pal = String((Number(id) || 0) % PALETTES);
+const PALETTES = 8;
+const ACCENTS = ["#0f6b57", "#7a5a1f", "#8a4a5a", "#3f5a86", "#4e6b3c", "#9a4b2a", "#1f6b74", "#6a4a86"];
+let chosen = null;
+try { const v = localStorage.getItem("pal"); chosen = v === null ? null : Number(v); } catch { chosen = null; }
+const applyPal = n => document.documentElement.dataset.pal = String(n);
+const palette = id => applyPal(chosen === null ? (Number(id) || 0) % PALETTES : chosen);
 
 function drawList() {
   const q = $("search").value.trim();
@@ -131,14 +156,15 @@ function drawList() {
     }));
 }
 
-async function open(c) {
-  current = c; page = 1;
+async function open(c, startPage) {
+  current = c; page = Number(startPage) > 0 ? Number(startPage) : 1;
   palette(c.id);
   try { localStorage.setItem("last", c.id); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
   $("name").textContent = "سورة " + c.name_arabic;
   $("verses").replaceChildren();
-  $("more").hidden = true;
+  closeSheet();
+  $("pager").hidden = true;
   if (c.bismillah_pre && basmala) {
     const p = document.createElement("div");
     p.className = "basmala"; p.textContent = basmala;
@@ -150,11 +176,13 @@ async function open(c) {
 }
 
 async function loadVerses() {
-  const c = current;
-  $("more").disabled = true;
+  const c = current, wanted = page;
+  $("prev").disabled = $("next").disabled = true;
   try {
-    const d = await api(`type=verses&id=${c.id}&page=${page}`);
-    if (c !== current) return;
+    const d = await api(`type=verses&id=${c.id}&page=${wanted}`);
+    if (c !== current || wanted !== page) return;
+    $("verses").replaceChildren();
+    closeSheet();
     for (const v of d.verses) {
       const wrap = document.createElement("span");
       wrap.className = "v";
@@ -167,10 +195,12 @@ async function loadVerses() {
       wrap.onclick = () => openSheet(wrap, c, v);
       $("verses").append(wrap);
     }
-    page = d.pagination.next_page;
-    $("more").hidden = !page;
-  } catch { fail(); $("more").hidden = false; }
-  $("more").disabled = false;
+    const total = d.pagination.total_pages || 1;
+    $("pcount").textContent = `صفحة ${page.toLocaleString("ar-EG")} من ${total.toLocaleString("ar-EG")}`;
+    $("pager").hidden = false;
+    $("prev").disabled = page <= 1;
+    $("next").disabled = page >= total;
+  } catch { fail(); $("pager").hidden = false; }
 }
 
 async function loadAudio() {
@@ -307,9 +337,7 @@ async function showTafsir(wrap, s, v, btn) {
 async function jump(s, v) {
   const c = chapters.find(x => x.id === s);
   if (!c) return;
-  await open(c);
-  let guard = 0;
-  while (!$("verses").querySelector(`.v[data-v="${v}"]`) && page && guard++ < 12) await loadVerses();
+  await open(c, Math.ceil(v / 50));
   const el = $("verses").querySelector(`.v[data-v="${v}"]`);
   if (el) {
     el.scrollIntoView({ block: "center" });
@@ -319,7 +347,66 @@ async function jump(s, v) {
 }
 
 $("search").oninput = drawList;
-$("more").onclick = loadVerses;
+$("prev").onclick = () => { if (page > 1) { page--; loadVerses(); scrollTo(0, 0); } };
+$("next").onclick = () => { page++; loadVerses(); scrollTo(0, 0); };
+
+// زرار الوضع الليلي/النهاري، بيتحفظ على الجهاز
+const themeBtn = $("theme");
+const paintTheme = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeBtn.textContent = dark ? "☀️ نهاري" : "🌙 ليلي";
+  themeBtn.setAttribute("aria-pressed", String(dark));
+};
+themeBtn.onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch {}
+  paintTheme();
+
+// اختيار اللون: لو اختار لون بيفضل ثابت، ولو اختار تلقائي بيرجع يتغير مع كل سورة
+let picker = null;
+const closePicker = () => { if (picker) { picker.remove(); picker = null; } };
+$("palBtn").onclick = () => {
+  if (picker) return closePicker();
+  const box = document.createElement("div");
+  box.className = "picker";
+  for (let i = 0; i < PALETTES; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.style.background = ACCENTS[i];
+    b.setAttribute("aria-label", "لون " + (i + 1));
+    if (chosen === i) b.classList.add("on");
+    b.onclick = () => {
+      chosen = i;
+      try { localStorage.setItem("pal", String(i)); } catch {}
+      applyPal(i);
+      closePicker();
+    };
+    box.append(b);
+  }
+  const auto = document.createElement("button");
+  auto.type = "button";
+  auto.className = "auto";
+  auto.textContent = chosen === null ? "تلقائي (مع كل سورة) ✓" : "تلقائي (مع كل سورة)";
+  auto.onclick = () => {
+    chosen = null;
+    try { localStorage.removeItem("pal"); } catch {}
+    if (current) palette(current.id); else applyPal(0);
+    closePicker();
+  };
+  box.append(auto);
+  document.body.append(box);
+  const r = $("palBtn").getBoundingClientRect();
+  box.style.top = (r.bottom + 8) + "px";
+  box.style.right = Math.max(8, innerWidth - r.right) + "px";
+  picker = box;
+};
+document.addEventListener("click", e => {
+  if (picker && !picker.contains(e.target) && !(e.target.closest && e.target.closest("#palBtn"))) closePicker();
+}, true);
+if (chosen !== null) applyPal(chosen);
+};
+paintTheme();
 $("marksBtn").onclick = () => { $("marksList").hidden = !$("marksList").hidden; };
 
 // تثبيت التطبيق على الموبايل
