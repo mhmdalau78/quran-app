@@ -108,7 +108,7 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 #mushaf.mushaf-lines{text-align:initial;word-spacing:0}
 /* صفحة المصحف: ورقة كاملة زي المصحف المطبوع */
 body.mushaf-trial{background:var(--paper);overflow-x:hidden}
-body.mushaf-trial main{max-width:none;padding:34px 0 0}
+body.mushaf-trial main{max-width:none;padding:calc(34px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
 body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:0}
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager,body.mushaf-trial #pagehead,body.mushaf-trial #trialLink{display:none!important}
 body.mushaf-trial #back{position:fixed;top:6px;inset-inline-start:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
@@ -334,8 +334,12 @@ function fitMushafPage() {
   if (!document.body.classList.contains("mushaf-trial")) return;
   const vw = document.documentElement.clientWidth || innerWidth;
   const vh = innerHeight;
+  let probe = document.getElementById("safeprobe");
+  if (!probe) { probe = document.createElement("div"); probe.id = "safeprobe"; probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);pointer-events:none"; document.body.append(probe); }
+  const pcs = getComputedStyle(probe);
+  const safeT = parseFloat(pcs.paddingTop) || 0, safeB = parseFloat(pcs.paddingBottom) || 0;
   const ratio = 1538 / 720;
-  const h = Math.min(vh - 34, vw * ratio), w = h / ratio;
+  const h = Math.min(vh - 34 - safeT - safeB, vw * ratio), w = h / ratio;
   box.style.setProperty("--sw", w.toFixed(2) + "px");
   box.style.fontSize = w.toFixed(2) + "px";
   box.style.height = h.toFixed(2) + "px";
