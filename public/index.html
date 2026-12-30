@@ -112,6 +112,7 @@ body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-sh
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager{display:none}
 body.mushaf-trial #back{position:fixed;top:6px;inset-inline-start:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.55;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
 body.mushaf-trial #mushaf{min-height:calc(100vh - 96px)}
+body.mushaf-trial #theme{position:fixed;top:6px;inset-inline-end:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.55;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
 #pagehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 4px}
 #pagehead span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-family:Tajawal,sans-serif;font-size:.7rem;color:var(--ink);opacity:.8;background:transparent;white-space:nowrap}
 #mushaf{color:var(--ink)}
@@ -121,8 +122,9 @@ body.mushaf-trial #mushaf{min-height:calc(100vh - 96px)}
 .vmark.rosette{width:1.5em;height:1.5em;vertical-align:-.36em;color:var(--green);margin:0 .08em}
 .pagefoot{display:flex;justify-content:center;margin:4px 0 0}
 #pfoot{border:1px solid var(--line);border-radius:999px;padding:0 12px;font-family:Tajawal,sans-serif;font-size:.72rem;color:var(--ink);opacity:.8}
-.mp-line{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;line-height:1.55}
-.mp-line>span{display:inline-block;flex:0 0 auto;white-space:nowrap}
+.mp-line{display:block;text-align:justify;text-align-last:justify;white-space:nowrap;line-height:1.62;text-justify:inter-word}
+.mp-line>span{display:inline;white-space:nowrap}
+.mp-line>span+span{margin-inline-start:.18em}
 .mp-end{font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--gold)}
 .mp-bsm{justify-content:center;font-family:"uthmanic","KFGQPC HAFS",serif}
 .mp-band{display:flex;align-items:center;justify-content:center;gap:8px;font-family:Tajawal,sans-serif;color:var(--green);font-size:.8em}
@@ -303,6 +305,7 @@ async function openPage(p, focusKey) {
   try { localStorage.setItem("lastPage", page); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
   document.body.classList.toggle("mushaf-trial", !!window.USE_WORD_PAGE);
+  if (window.USE_WORD_PAGE && chosen === null) applyPal(0);
   setPlayerOpen(localStorage.getItem("playerOpen") === "1", false);
   $("mushaf").replaceChildren();
   closeSheet();
