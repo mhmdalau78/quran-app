@@ -55,7 +55,12 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 footer{text-align:center;font-size:.8rem;margin-top:24px;opacity:.85}
 footer p{margin:2px 0}
-footer .credit{color:var(--green);font-weight:700;opacity:.9}
+footer .credit{color:var(--green);opacity:.8;font-size:.68rem;letter-spacing:.01em}
+.v .tf{background:none;border:0;padding:0 4px;margin:0;font-size:.78rem;line-height:1;color:var(--green);opacity:.7;vertical-align:middle;font-family:Tajawal,sans-serif}
+.v .tf:hover,.v .tf:focus-visible{opacity:1}
+.tafsir{font-family:Tajawal,sans-serif;font-size:.95rem;line-height:1.95;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 14px;color:var(--ink);text-align:right;transition:background-color .45s ease,border-color .45s ease}
+.tafsir .src{display:block;margin-top:8px;font-size:.75rem;color:var(--gold)}
+.tafsir .close{float:left;background:none;border:0;padding:0 4px;color:var(--gold);font-size:.8rem;font-family:Tajawal,sans-serif}
 footer .attr{opacity:.65}
 </style>
 </head>
@@ -78,7 +83,7 @@ footer .attr{opacity:.65}
 <button id="more" hidden>آيات أكتر</button>
 </section>
 <footer>
-<p class="credit">© <span id="year">2026</span> · تصميم وتطوير: محمد علاء — حقوق التصميم والكود</p>
+<p class="credit">© <span id="year">2026</span> Mohamed Alaa · design and code</p>
 <p class="attr">النص والتلاوات من Quran Foundation</p>
 </footer>
 </main>
@@ -164,7 +169,13 @@ async function loadVerses() {
         toggleMark(c.id, v.verse_number, c.name_arabic, v.text_uthmani);
         m.classList.toggle("on", isMarked(c.id, v.verse_number));
       };
-      wrap.append(v.text_uthmani, n, m);
+      const t = document.createElement("button");
+      t.type = "button";
+      t.className = "tf";
+      t.textContent = "تفسير";
+      t.setAttribute("aria-label", "تفسير الآية " + v.verse_number);
+      t.onclick = () => showTafsir(wrap, c.id, v.verse_number, t);
+      wrap.append(v.text_uthmani, n, m, t);
       $("verses").append(wrap);
     }
     page = d.pagination.next_page;
@@ -224,6 +235,35 @@ function drawMarks() {
     del.onclick = () => { marks = marks.filter(x => !(x.s === m.s && x.v === m.v)); saveMarks(); drawMarks(); refreshMarks(); };
     row.append(go, del);
     box.append(row);
+  }
+}
+
+async function showTafsir(wrap, s, v, btn) {
+  const next = wrap.nextElementSibling;
+  if (next && next.classList.contains("tafsir")) {
+    next.hidden = !next.hidden;
+    return;
+  }
+  const box = document.createElement("div");
+  box.className = "tafsir";
+  box.textContent = "جاري تحميل التفسير…";
+  wrap.after(box);
+  try {
+    const d = await api(`type=tafsir&id=${s}&chapter=${v}`);
+    box.textContent = "";
+    const txt = document.createElement("div");
+    txt.textContent = d.tafsir || "مفيش تفسير متاح للآية دي.";
+    const src = document.createElement("span");
+    src.className = "src";
+    src.textContent = "المصدر: " + (d.source || "التفسير الميسر") + " — من تفاسير Quran.com";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "close";
+    close.textContent = "إغلاق ✕";
+    close.onclick = () => box.remove();
+    box.append(close, txt, src);
+  } catch {
+    box.textContent = "التفسير مش راضي يحمّل. جرّب تاني.";
   }
 }
 
