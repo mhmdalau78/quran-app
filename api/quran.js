@@ -40,7 +40,7 @@ function buildPath({ type, id, page, chapter }) {
   if (type === "key") {
     const k = String(id || "");
     if (!/^\d{1,3}:\d{1,3}$/.test(k)) return null;
-    return `verses/by_key/${k}?fields=text_uthmani`;
+    return `verses/by_key/${k}?fields=text_uthmani,page_number`;
   }
   const n = Number(id), p = Number(page) || 1, c = Number(chapter);
   const fields = "fields=text_uthmani";
@@ -49,6 +49,8 @@ function buildPath({ type, id, page, chapter }) {
   if (type === "basmala") return `verses/by_key/1:1?${fields}`;
   if (type === "verses" && n >= 1 && n <= 114) return `verses/by_chapter/${n}?${fields}&per_page=50&page=${p}`;
   if (type === "audio" && n >= 1 && c >= 1 && c <= 114) return `chapter_recitations/${n}/${c}`;
+  // تلاوة آية بآية عشان التشغيل يبدأ من الآية اللي في أعلى الصفحة
+  if (type === "ayat" && n >= 1 && c >= 1 && c <= 114) return `recitations/${n}/by_ayah/${c}?per_page=all`;
   return null;
 }
 

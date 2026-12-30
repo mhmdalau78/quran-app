@@ -59,6 +59,7 @@ button{cursor:pointer}
 #marksList .row small{display:block;color:var(--gold);font-size:.8rem;margin-top:2px}
 #marksList .del{flex:0 0 auto;color:var(--gold);font-size:1.1rem;padding:0 4px}
 .v{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px}
+.v.on{background:var(--bg2);box-shadow:inset 0 0 0 2px var(--gold);transition:background-color .25s ease}
 .v:active{background:rgba(168,123,30,.10);background:color-mix(in srgb,var(--gold) 12%,transparent)}
 .v.marked{box-shadow:inset 0 -2px 0 var(--gold)}
 .sheet{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:170px;font-family:Tajawal,sans-serif}
@@ -592,7 +593,98 @@ function renderDl() {
   }
 }
 
+// ===== تشغيل آية بآية من مكان القراءة =====
+const vmapCache = new Map();
+async function verseMap(rid, chapter) {
+  const k = rid + "|" + chapter;
+  if (vmapCache.has(k)) return vmapCache.get(k);
+  let m = new Map();
+  try {
+    const d = await api("type=ayat&id=" + rid + "&chapter=" + chapter);
+    for (const a of (d.audio_files || [])) {
+      const key = a.verse_key || "";
+      const url = a.url || a.audio_url;
+      if (/^\d{1,3}:\d{1,3}$/.test(key) && url) m.set(key, url);
+    }
+  } catch {}
+  vmapCache.set(k, m);
+  return m;
+}
+
+let vq = { on: false, keys: [], urls: [], i: 0, chapter: 0, rid: "" };
+
+function clearHl() { document.querySelectorAll("#mushaf .v.on").forEach(e => e.classList.remove("on")); }
+function hlVerse(key) {
+  clearHl();
+  const el = document.querySelector(`#mushaf .v[data-k="${key}"]`);
+  if (el) { el.classList.add("on"); el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+}
+
+async function jumpToVersePage(key) {
+  if (document.querySelector(`#mushaf .v[data-k="${key}"]`)) return;
+  try {
+    const d = await api("type=key&id=" + encodeURIComponent(key));
+    const v = d.verse || (d.verses || [])[0] || {};
+    const p = Number(v.page_number || 0);
+    if (p && p !== page) await openPage(p, key);
+  } catch {}
+}
+
+async function cacheVerse(url) {
+  try {
+    const c = await caches.open(ACACHE);
+    if (await c.match(url)) return;
+    const r = await fetch(url);
+    if (!r.ok) return;
+    const buf = await r.arrayBuffer();
+    await c.put(url, new Response(buf, { headers: { "Content-Type": "audio/mpeg" } }));
+  } catch {}
+}
+
+async function startVersePlayback(startKey) {
+  const s = surahOf(startKey) || current;
+  const rid = $("reciter").value;
+  if (!s || !rid) return false;
+  const m = await verseMap(rid, s.id);
+  if (!m.size) return false;
+  const keys = [...m.keys()].sort((a, b) => Number(a.split(":")[1]) - Number(b.split(":")[1]));
+  const urls = keys.map(k => m.get(k));
+  let i = keys.indexOf(startKey);
+  if (i < 0) i = 0;
+  vq = { on: true, keys, urls, i, chapter: s.id, rid };
+  await playVerseAt(i);
+  return true;
+}
+
+async function playVerseAt(i) {
+  if (!vq.on) return;
+  if (i >= vq.keys.length) { stopVerse(); return; }
+  vq.i = i;
+  const key = vq.keys[i], url = vq.urls[i];
+  const local = await cachedAudio(url);
+  const a = $("audio");
+  a.src = local || url;
+  try { await a.play(); } catch {}
+  hlVerse(key);
+  jumpToVersePage(key);
+  cacheVerse(url);
+}
+
+function stopVerse() { vq.on = false; clearHl(); }
+
+$("audio").addEventListener("ended", () => { if (vq.on) playVerseAt(vq.i + 1); });
+$("audio").addEventListener("play", () => {
+  if (vq.on) return;
+  const el = document.querySelector("#mushaf .v");
+  const startKey = (el && el.dataset.k) || (current ? current.id + ":1" : "");
+  if (!startKey) return;
+  $("audio").pause();
+  $("audio").removeAttribute("src");
+  startVersePlayback(startKey);
+});
+
 async function loadAudio() {
+  if (vq.on) return;
   const c = current, id = $("reciter").value;
   $("audio").pause(); $("audio").removeAttribute("src"); $("audio").load();
   if (!id) return;
@@ -997,7 +1089,7 @@ $("install").onclick = async () => {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
-$("reciter").onchange = loadAudio;
+$("reciter").onchange = () => { stopVerse(); loadAudio(); };
 function setPlayerOpen(open, remember) {
   $("player").classList.toggle("open", !!open);
   document.body.classList.toggle("player-open", !!open);
@@ -1009,7 +1101,7 @@ $("fab").onclick = () => setPlayerOpen(true);
 $("dlBtn").onclick = downloadSurah;
 $("dlListBtn").onclick = () => { $("dlPanel").hidden = !$("dlPanel").hidden; renderDl(); };
 renderDl();
-$("back").onclick = () => { $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; document.body.classList.remove("player-open"); $("home").hidden = false; };
+$("back").onclick = () => { stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; document.body.classList.remove("player-open"); $("home").hidden = false; };
 
 (async () => {
   try {
