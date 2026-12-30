@@ -344,14 +344,27 @@ function fitMushafPage() {
   const rows = [...body.children];
   const innerW = body.clientWidth;
   body.style.fontSize = "20px";
-  let maxW = 0;
-  for (const r of rows) maxW = Math.max(maxW, r.scrollWidth);
-  const byW = maxW > 0 ? 20 * innerW / maxW * 0.995 : 20;
-  const byH = body.clientHeight / (rows.length * 1.49 + 0.35);
-  const fs = Math.max(7, Math.min(byW, byH));
+  const nat = rows.map(r => {
+    r.style.fontSize = "";
+    for (const sp of r.children) sp.style.marginInlineStart = "";
+    return r.scrollWidth;
+  });
+  const avg = nat.reduce((x, y) => x + y, 0) / Math.max(1, nat.length);
+  const byH = body.clientHeight / (rows.length * 1.55);
+  const fs = Math.max(7, Math.min(20 * innerW * 0.985 / avg, byH));
   body.style.fontSize = fs.toFixed(2) + "px";
-  // نسيب السطور تملأ المساحة الحية بتوزيع متساوي زي الصفحة المطبوعة
-  const lh = Math.min(2.1, Math.max(1.30, (body.clientHeight / rows.length) / fs));
+  rows.forEach((r, i) => {
+    if (r.classList.contains("mp-bsm") || r.classList.contains("mp-band")) return;
+    const w = nat[i] * fs / 20;
+    const kids = [...r.children];
+    if (kids.length > 1 && w < innerW) {
+      const gap = (innerW - w) / (kids.length - 1);
+      for (const sp of kids.slice(1)) sp.style.marginInlineStart = gap.toFixed(2) + "px";
+    } else if (kids.length && w > innerW) {
+      r.style.fontSize = (fs * innerW / w * 0.995).toFixed(2) + "px";
+    }
+  });
+  const lh = Math.min(2.3, Math.max(1.30, (body.clientHeight / rows.length) / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   const bsm = body.querySelector(".mp-bsm");
   if (bsm) {
