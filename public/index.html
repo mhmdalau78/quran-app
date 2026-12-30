@@ -87,6 +87,10 @@ body.player-open{padding-bottom:min(46vh,330px)}
 #fab{position:fixed;bottom:18px;inset-inline-start:16px;width:54px;height:54px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--green);font-size:1.35rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:55;cursor:pointer}
 #fab::after{content:"♪"}
 #fab.playing{border-color:var(--green)}
+#mushaf.slide-next{animation:slideNext .22s ease}
+#mushaf.slide-prev{animation:slidePrev .22s ease}
+@keyframes slideNext{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes slidePrev{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
 #player select,#player audio{width:100%}
 .dlbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-family:Tajawal,sans-serif;flex-wrap:wrap}
 .dlbar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-family:Tajawal,sans-serif;font-size:.85rem;cursor:pointer}
@@ -612,6 +616,54 @@ async function jump(s, v) {
 $("search").oninput = drawList;
 $("prev").onclick = () => { if (page > 1) openPage(page - 1); };
 $("next").onclick = () => { if (page < TOTAL_PAGES) openPage(page + 1); };
+
+// تقليب الصفحات بالسحب: من اليمين للشمال = الصفحة اللي بعدها
+let touch = null;
+const swipeBlocked = t => {
+  if (sheet) return true;                                   // قائمة الآية مفتوحة
+  if (document.querySelector(".tafsir")) return true;        // التفسير مفتوح
+  if (String(window.getSelection && window.getSelection().toString()).trim()) return true; // فيه تحديد نص
+  if (t && t.closest && t.closest("input,textarea,select,audio,#player,#dlPanel,#fab,.sheet,.tafsir")) return true;
+  return false;
+};
+document.addEventListener("touchstart", e => {
+  if (e.touches.length !== 1) { touch = null; return; }
+  if (swipeBlocked(e.target)) { touch = null; return; }
+  const t = e.touches[0];
+  touch = { x: t.clientX, y: t.clientY, t: Date.now(), horiz: null };
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  if (!touch || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  const dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+  if (touch.horiz === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+    touch.horiz = Math.abs(dx) > Math.abs(dy) * 1.2;
+  }
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (!touch) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touch.x, dy = t.clientY - touch.y, dt = Date.now() - touch.t;
+  const horiz = touch.horiz;
+  touch = null;
+  if (!horiz) return;                       // سحب رأسي: نسيبه للتمرير
+  if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+  if (dt > 900) return;
+  if ($("reader").hidden) return;
+  if (dx < 0) {                              // يمين ← شمال: الصفحة اللي بعدها
+    if (page < TOTAL_PAGES) turnPage(1);
+  } else {                                   // شمال ← يمين: الصفحة اللي قبلها
+    if (page > 1) turnPage(-1);
+  }
+}, { passive: true });
+
+function turnPage(dir) {
+  const el = $("mushaf");
+  el.classList.remove("slide-next", "slide-prev");
+  void el.offsetWidth;
+  el.classList.add(dir > 0 ? "slide-next" : "slide-prev");
+  setTimeout(() => { openPage(page + dir); }, 90);
+}
 
 // زرار الوضع الليلي/النهاري، بيتحفظ على الجهاز
 const themeBtn = $("theme");
