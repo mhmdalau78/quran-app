@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصحف</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f8f6;--card:#fff;--ink:#10231f;--green:#0f6b57;--gold:#a87b1e;--line:#d5e5df}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1a17;--card:#132621;--ink:#e8f1ee;--green:#5cc3a8;--gold:#d9b35b;--line:#24403a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:110px}
+main{max-width:700px;margin:auto;padding:16px}
+h1,h2{color:var(--green);text-align:center}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+input{width:100%}
+button{cursor:pointer}
+#list button{display:flex;justify-content:space-between;width:100%;margin-top:8px}
+#list small{color:var(--gold)}
+#verses{font-family:"Amiri Quran",serif;font-size:1.8rem;line-height:2.6;text-align:justify}
+.num{color:var(--gold);font-size:1.2rem}
+.basmala{text-align:center}
+#player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px}
+#player select,#player audio{width:100%}
+[hidden]{display:none!important}
+footer{text-align:center;font-size:.8rem;margin-top:24px;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+<h1>المصحف</h1>
+<p id="msg" role="status">جاري التحميل…</p>
+<section id="home">
+<button id="resume" hidden></button>
+<input id="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث">
+<div id="list"></div>
+</section>
+<section id="reader" hidden>
+<button id="back">كل السور</button>
+<h2 id="name"></h2>
+<div id="verses" translate="no"></div>
+<button id="more" hidden>آيات أكتر</button>
+</section>
+<footer>النص والتلاوات من Quran Foundation</footer>
+</main>
+<div id="player" hidden>
+<select id="reciter" aria-label="القارئ"></select>
+<audio id="audio" controls preload="none"></audio>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let chapters = [], current = null, page = 1, basmala = "";
+
+async function api(q) {
+  $("msg").textContent = "جاري التحميل…";
+  const r = await fetch("/api/quran?" + q);
+  if (!r.ok) throw new Error(r.status);
+  const d = await r.json();
+  $("msg").textContent = "";
+  return d;
+}
+const fail = () => $("msg").textContent = "التحميل فشل. اتأكد من النت والمفاتيح وجرّب تاني.";
+
+function drawList() {
+  const q = $("search").value.trim();
+  $("list").replaceChildren(...chapters
+    .filter(c => !q || c.name_arabic.includes(q) || String(c.id) === q)
+    .map(c => {
+      const b = document.createElement("button");
+      b.innerHTML = `<span>${c.id}. ${c.name_arabic}</span><small>${c.verses_count} آية</small>`;
+      b.onclick = () => open(c);
+      return b;
+    }));
+}
+
+async function open(c) {
+  current = c; page = 1;
+  try { localStorage.setItem("last", c.id); } catch {}
+  $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
+  $("name").textContent = "سورة " + c.name_arabic;
+  $("verses").replaceChildren();
+  $("more").hidden = true;
+  if (c.bismillah_pre && basmala) {
+    const p = document.createElement("div");
+    p.className = "basmala"; p.textContent = basmala;
+    $("verses").append(p);
+  }
+  scrollTo(0, 0);
+  loadAudio();
+  await loadVerses();
+}
+
+async function loadVerses() {
+  const c = current;
+  $("more").disabled = true;
+  try {
+    const d = await api(`type=verses&id=${c.id}&page=${page}`);
+    if (c !== current) return;
+    for (const v of d.verses) {
+      const n = document.createElement("span");
+      n.className = "num";
+      n.textContent = ` ﴿${v.verse_number.toLocaleString("ar-EG")}﴾ `;
+      $("verses").append(v.text_uthmani, n);
+    }
+    page = d.pagination.next_page;
+    $("more").hidden = !page;
+  } catch { fail(); $("more").hidden = false; }
+  $("more").disabled = false;
+}
+
+async function loadAudio() {
+  const c = current, id = $("reciter").value;
+  $("audio").pause(); $("audio").removeAttribute("src"); $("audio").load();
+  if (!id) return;
+  try {
+    const d = await api("type=audio&id=" + id);
+    const f = d.audio_files.find(a => a.chapter_id === c.id);
+    if (c === current && id === $("reciter").value && f) $("audio").src = f.audio_url;
+  } catch { fail(); }
+}
+
+$("search").oninput = drawList;
+$("more").onclick = loadVerses;
+$("reciter").onchange = loadAudio;
+$("back").onclick = () => { $("audio").pause(); $("reader").hidden = $("player").hidden = true; $("home").hidden = false; };
+
+(async () => {
+  try {
+    chapters = (await api("type=chapters")).chapters;
+    drawList();
+    let last;
+    try { last = chapters.find(c => c.id == localStorage.getItem("last")); } catch {}
+    if (last) { $("resume").hidden = false; $("resume").textContent = "كمّل سورة " + last.name_arabic; $("resume").onclick = () => open(last); }
+  } catch { return fail(); }
+  try {
+    basmala = (await api("type=basmala")).verse.text_uthmani;
+    const d = await api("type=reciters");
+    $("reciter").replaceChildren(...d.reciters.map(r => new Option(r.arabic_name || r.translated_name?.name || r.name, r.id)));
+    if (current) loadAudio();
+  } catch { fail(); }
+})();
+</script>
+</body>
+</html>
