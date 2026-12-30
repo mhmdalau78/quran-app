@@ -1513,7 +1513,7 @@ $("fab").onclick = () => setPlayerOpen(true);
 $("dlBtn").onclick = downloadSurah;
 $("dlListBtn").onclick = () => { $("dlPanel").hidden = !$("dlPanel").hidden; renderDl(); };
 renderDl();
-$("back").onclick = () => { document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; document.body.classList.remove("player-open"); $("home").hidden = false; };
+$("back").onclick = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch {} document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; document.body.classList.remove("player-open"); $("home").hidden = false; };
 
 (async () => {
   try {
