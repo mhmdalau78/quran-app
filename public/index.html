@@ -364,7 +364,7 @@ function fitMushafPage() {
       r.style.fontSize = (fs * innerW / w * 0.995).toFixed(2) + "px";
     }
   });
-  const lh = Math.min(2.3, Math.max(1.30, (body.clientHeight / rows.length) / fs));
+  const lh = Math.min(2.85, Math.max(1.30, (body.clientHeight / rows.length) / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   const bsm = body.querySelector(".mp-bsm");
   if (bsm) {
