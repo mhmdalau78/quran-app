@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المصحف</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs.otf" as="font" type="font/otf" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f5f2e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#072019" media="(prefers-color-scheme: dark)">
@@ -15,6 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
+@font-face{font-family:"KFGQPC HAFS";src:url("/fonts/kfgqpc-uthmanic-hafs.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
 :root[data-theme="light"]{color-scheme:light;--bg:#f5f2e9;--bg2:#e9e2d2;--card:#fffdf7;--ink:#17251e;--green:#0b4a3a;--gold:#9a7620;--line:#e2dbc7}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#072019;--bg2:#051611;--card:#0c2a22;--ink:#f3eddd;--green:#d9b862;--gold:#e8c87d;--line:#1a3f34}
 /* لوحات هادية بتتبدل مع كل سورة، والنص بيفضل عالي التباين */
@@ -65,13 +67,13 @@ button{cursor:pointer}
 .picker button{border-radius:10px;padding:0;width:34px;height:34px;border:2px solid var(--line)}
 .picker button.on{border-color:var(--ink)}
 .picker .auto{width:100%;height:auto;padding:9px;font-size:.85rem;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px}
-#mushaf{font-family:"Amiri Quran",serif;font-size:1.55rem;line-height:2.35;text-align:justify;word-spacing:.06em;text-align-last:center}
+#mushaf{font-family:"KFGQPC HAFS","Amiri Quran",serif;font-size:1.62rem;line-height:2.18;text-align:justify;word-spacing:.04em;text-align-last:center}
 .pagehead{display:flex;justify-content:space-between;align-items:center;font-family:Tajawal,sans-serif;font-size:.78rem;color:var(--green);border-bottom:1px solid var(--line);padding:6px 2px;margin-bottom:10px}
 .pagehead #name{font-weight:700}
 .band{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 10px;font-family:Tajawal,sans-serif;color:var(--green);font-weight:700;font-size:1rem;letter-spacing:.02em}
 .band::before,.band::after{content:"";flex:1;height:10px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);border-radius:6px;opacity:.7}
 .band span{border:1px solid var(--gold);border-radius:10px;padding:3px 16px;background:var(--card)}
-.basmala{text-align:center;font-size:1.35rem;margin:8px 0 14px;color:var(--ink)}
+.basmala{text-align:center;font-family:"KFGQPC HAFS","Amiri Quran",serif;font-size:1.5rem;margin:8px 0 14px;color:var(--ink)}
 .pagefoot{text-align:center;font-family:Tajawal,sans-serif;color:var(--gold);font-size:.85rem;margin:14px 0 4px}
 #reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:12px;transition:background-color .45s ease,border-color .45s ease}
 #reader #back{margin-bottom:8px}
