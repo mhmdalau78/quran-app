@@ -116,6 +116,7 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 @keyframes slideNext{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
 @keyframes slidePrev{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
 #player select,#player audio{width:100%}
+#playHere{width:100%;margin:2px 0 6px;background:var(--green);color:var(--card);border:0;border-radius:10px;padding:9px;font-family:Tajawal,sans-serif;font-size:.95rem;cursor:pointer}
 .dlbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-family:Tajawal,sans-serif;flex-wrap:wrap}
 .dlbar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-family:Tajawal,sans-serif;font-size:.85rem;cursor:pointer}
 .dlbar button:disabled{opacity:.5}
@@ -175,6 +176,7 @@ footer .attr{opacity:.65}
 <div id="player" hidden>
 <button id="pHandle" type="button" aria-label="طي المشغّل"></button>
 <select id="reciter" aria-label="القارئ"></select>
+<button id="playHere" type="button">▶ تشغيل من هذه الصفحة</button>
 <div class="dlbar">
   <button id="dlBtn" type="button">⬇ تحميل السورة للاستماع بدون نت</button>
   <button id="dlListBtn" type="button">السور المحملة (٠)</button>
@@ -615,6 +617,7 @@ async function verseUrl(rid, key) {
 }
 
 let vq = { on: false, keys: [], i: 0, chapter: 0, rid: "" };
+let verseStarting = false;
 
 function clearHl() { document.querySelectorAll("#mushaf .v.on").forEach(e => e.classList.remove("on")); }
 function hlVerse(key) {
@@ -681,17 +684,26 @@ function stopVerse() { vq.on = false; clearHl(); }
 
 $("audio").addEventListener("ended", () => { if (vq.on) playVerseAt(vq.i + 1); });
 $("audio").addEventListener("play", () => {
-  if (vq.on) return;
+  if (vq.on || verseStarting) return;
+  verseStarting = true;
   const el = document.querySelector("#mushaf .v");
   const startKey = (el && el.dataset.k) || (current ? current.id + ":1" : "");
   if (!startKey) return;
   $("audio").pause();
   $("audio").removeAttribute("src");
-  startVersePlayback(startKey);
+  startVersePlayback(startKey).finally(() => { verseStarting = false; });
 });
 
+// زرار التشغيل: بيبدأ من أول آية في الصفحة اللي هو واقف عليها
+$("playHere").onclick = () => {
+  const el = document.querySelector("#mushaf .v");
+  if (!el) return;
+  verseStarting = true;
+  startVersePlayback(el.dataset.k).finally(() => { verseStarting = false; });
+};
+
 async function loadAudio() {
-  if (vq.on) return;
+  if (vq.on || verseStarting) return;
   const c = current, id = $("reciter").value;
   $("audio").pause(); $("audio").removeAttribute("src"); $("audio").load();
   if (!id) return;
