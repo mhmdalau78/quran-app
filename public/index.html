@@ -445,8 +445,8 @@ async function renderWordsPage(d, wanted) {
           sp.append(rosetteMarker(Number(w.vn).toLocaleString("ar-EG")));
           openFor(sp, w.key, w.vn);
         } else {
-          sp.style.fontFamily = "v1p" + wanted;
-          sp.textContent = w.code_v1 || w.code_v2 || "";
+          sp.style.fontFamily = "p" + wanted;
+          sp.textContent = w.code_v2 || w.code_v1 || "";
         }
         row.append(sp);
       }
