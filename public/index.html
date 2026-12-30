@@ -122,7 +122,7 @@ body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);widt
 .mp-foot{flex:none;display:flex;justify-content:center;margin-top:.012em}
 .mp-pg{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.003em .032em;opacity:.95}
 #mushaf{color:var(--ink)}
-.mp-line{display:flex;justify-content:space-between;align-items:baseline;font-size:1em;line-height:1.49;white-space:nowrap;max-width:100%;overflow:hidden}
+.mp-line{display:flex;justify-content:space-between;align-items:baseline;font-size:1em;line-height:1.49;white-space:nowrap;max-width:100%}
 .mp-line>span{display:block;white-space:nowrap;flex:0 0 auto}
 
 .mp-bsm{display:block;text-align:center;line-height:1.35;font-size:1em;padding:.004em 0}
@@ -345,11 +345,12 @@ function fitMushafPage() {
   const innerW = body.clientWidth;
   // قياس العرض الطبيعي للسطر (مش عرض الصندوق): بنفك الـ flex مؤقتًا
   body.style.fontSize = "20px";
-  const saved = rows.map(r => [r.style.display, r.style.justifyContent, r.style.overflow]);
-  for (const r of rows) { r.style.display = "block"; r.style.justifyContent = ""; r.style.overflow = "visible"; }
   let maxNat = 0;
-  for (const r of rows) maxNat = Math.max(maxNat, r.scrollWidth);
-  rows.forEach((r, i) => { r.style.display = saved[i][0]; r.style.justifyContent = saved[i][1]; r.style.overflow = saved[i][2]; });
+  for (const r of rows) {
+    let wsum = 0;
+    for (const k of r.children) wsum += k.getBoundingClientRect().width;
+    maxNat = Math.max(maxNat, wsum);
+  }
   const fs = Math.max(7, 20 * innerW * 0.985 / Math.max(1, maxNat));
   body.style.fontSize = fs.toFixed(2) + "px";
   const cap = rows.length <= 12 ? 4.0 : 1.95;
