@@ -799,6 +799,24 @@ function closeSheet() {
 // 0 = القديمة، 1 = ورقة كريمية بإطار، 2 = سطرين ذهبيين، 3 = أخضر غامق
 const SHARE_STYLE = 0;
 
+
+// رسم سطر مختلط (عربي + لاتيني) من غير ما الترتيب يتلخبط
+function drawRuns(g, cx, y, runs) {
+  const widths = runs.map(r => { g.font = r.font; g.direction = r.dir; return g.measureText(r.t).width; });
+  const total = widths.reduce((a, b) => a + b, 0);
+  let x = cx - total / 2;
+  g.textAlign = "left";
+  for (let i = 0; i < runs.length; i++) {
+    g.direction = runs[i].dir;
+    g.fillStyle = runs[i].color;
+    g.font = runs[i].font;
+    g.fillText(runs[i].t, x, y);
+    x += widths[i];
+  }
+  g.textAlign = "center";
+  g.direction = "rtl";
+}
+
 function drawRosette(g, cx, cy, r, petal, paper, gold, num, label) {
   for (let i = 0; i < 8; i++) {
     const a = (i * 45 + 22.5) * Math.PI / 180;
@@ -889,13 +907,20 @@ function shareVerseImageStyled(c, v, style) {
   drawRosette(g, W / 2, ry, 54, petal, paper, gold, style === 3 ? gold : green, Number(v.verse_number).toLocaleString("ar-EG"));
 
   // التوقيع
-  g.textAlign = "center";
-  g.fillStyle = green; g.font = '400 30px Tajawal, sans-serif';
-  g.fillText("المصحف · Mohamed Alaa", W / 2, H - 128);
-  g.fillStyle = dark ? "#9aa89a" : "#8b7f68"; g.font = '400 24px Tajawal, sans-serif';
-  g.fillText("النص والتلاوات من Quran Foundation", W / 2, H - 88);
-  g.globalAlpha = .7; g.font = '400 18px Tajawal, sans-serif';
-  g.fillText("© 2026 Mohamed Alaa · design and code", W / 2, H - 56);
+  const F1 = '400 30px Tajawal, sans-serif', F2 = '400 24px Tajawal, sans-serif', F3 = '400 18px Tajawal, sans-serif';
+  drawRuns(g, W / 2, H - 128, [
+    { t: "المصحف", font: F1, dir: "rtl", color: green },
+    { t: " · ", font: F1, dir: "ltr", color: green },
+    { t: "Mohamed Alaa", font: F1, dir: "ltr", color: green },
+  ]);
+  drawRuns(g, W / 2, H - 88, [
+    { t: "النص والتلاوات من ", font: F2, dir: "rtl", color: dark ? "#9aa89a" : "#8b7f68" },
+    { t: "Quran Foundation", font: F2, dir: "ltr", color: dark ? "#9aa89a" : "#8b7f68" },
+  ]);
+  g.globalAlpha = .7;
+  drawRuns(g, W / 2, H - 56, [
+    { t: "© 2026 Mohamed Alaa · design and code", font: F3, dir: "ltr", color: dark ? "#8b9a8b" : "#a89b83" },
+  ]);
   g.globalAlpha = 1;
   return cv;
 }
