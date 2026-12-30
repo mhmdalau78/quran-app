@@ -38,7 +38,7 @@ jobs:
       - name: Configure app identity
         run: |
           cd twa
-          jq --arg ks "$GITHUB_WORKSPACE/twa/android.keystore" \
+          jq --arg ks "$GITHUB_WORKSPACE/android/mushaf-release.keystore" \
              '.packageId="com.mhmdalau.mushaf"
               | .name="المصحف"
               | .launcherName="المصحف"
