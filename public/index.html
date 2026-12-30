@@ -81,6 +81,17 @@ button{cursor:pointer}
 .basmala{text-align:center}
 #player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px;transition:background-color .45s ease,border-color .45s ease}
 #player select,#player audio{width:100%}
+.dlbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-family:Tajawal,sans-serif;flex-wrap:wrap}
+.dlbar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-family:Tajawal,sans-serif;font-size:.85rem;cursor:pointer}
+.dlbar button:disabled{opacity:.5}
+#dlState{font-family:Tajawal,sans-serif;font-size:.8rem;color:var(--green)}
+#dlPanel{max-height:38vh;overflow:auto;margin-bottom:8px;font-family:Tajawal,sans-serif}
+#dlPanel .row{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:.88rem}
+#dlPanel .row .nm{flex:1}
+#dlPanel .row small{color:var(--green);opacity:.75;font-size:.75rem}
+#dlPanel .row button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:4px 9px;font-family:Tajawal,sans-serif;font-size:.78rem;cursor:pointer}
+#dlPanel .row button.del{color:#b3261e;border-color:#b3261e}
+#dlPanel .empty{opacity:.7;font-size:.85rem;padding:8px 2px}
 [hidden]{display:none!important}
 footer{text-align:center;font-size:.8rem;margin-top:24px;opacity:.85}
 footer p{margin:2px 0}
@@ -123,6 +134,12 @@ footer .attr{opacity:.65}
 </main>
 <div id="player" hidden>
 <select id="reciter" aria-label="القارئ"></select>
+<div class="dlbar">
+  <button id="dlBtn" type="button">⬇ تحميل السورة للاستماع بدون نت</button>
+  <button id="dlListBtn" type="button">السور المحملة (٠)</button>
+  <span id="dlState"></span>
+</div>
+<div id="dlPanel" hidden></div>
 <audio id="audio" controls preload="none"></audio>
 </div>
 <script>
@@ -251,6 +268,97 @@ async function loadPage(focusKey) {
   } catch { fail(); $("pager").hidden = false; }
 }
 
+// ===== تحميل التلاوات للاستماع بدون نت =====
+const ACACHE = "quran-audio-v1";
+const dlList = () => { try { return JSON.parse(localStorage.getItem("dlAudio") || "[]"); } catch { return []; } };
+const setDlList = v => localStorage.setItem("dlAudio", JSON.stringify(v));
+const isDownloaded = (ch, rid) => dlList().some(d => d.c === ch && d.r === String(rid));
+const mb = b => (b / 1048576).toFixed(1) + " م.ب";
+
+async function cachedAudio(url) {
+  try {
+    const c = await caches.open(ACACHE);
+    const hit = await c.match(url);
+    if (!hit) return "";
+    return URL.createObjectURL(await hit.blob());
+  } catch { return ""; }
+}
+
+async function downloadSurah() {
+  const c = current, rid = $("reciter").value;
+  if (!c || !rid) return;
+  if (isDownloaded(c.id, rid)) { $("dlState").textContent = "السورة محمّلة بالفعل"; return; }
+  $("dlBtn").disabled = true;
+  $("dlState").textContent = "جاري التحميل…";
+  try {
+    const d = await api("type=audio&id=" + rid + "&chapter=" + c.id);
+    const f = (d.audio_files || []).find(a => a.chapter_id === c.id);
+    if (!f) throw new Error("no file");
+    const r = await fetch(f.audio_url);
+    if (!r.ok) throw new Error("fetch " + r.status);
+    const buf = await r.arrayBuffer();
+    const cache = await caches.open(ACACHE);
+    await cache.put(f.audio_url, new Response(buf, { headers: { "Content-Type": "audio/mpeg" } }));
+    const list = dlList().filter(x => !(x.c === c.id && x.r === String(rid)));
+    list.unshift({ c: c.id, n: c.name_arabic, r: String(rid), u: f.audio_url, b: buf.byteLength, t: Date.now() });
+    setDlList(list);
+    $("dlState").textContent = "تم التحميل · " + mb(buf.byteLength);
+  } catch (e) {
+    $("dlState").textContent = "فشل التحميل، جرّب تاني";
+  } finally {
+    $("dlBtn").disabled = false;
+    renderDl();
+  }
+}
+
+async function deleteDownloaded(ch, rid) {
+  const item = dlList().find(d => d.c === ch && d.r === String(rid));
+  if (item) {
+    try { const c = await caches.open(ACACHE); await c.delete(item.u); } catch {}
+  }
+  setDlList(dlList().filter(d => !(d.c === ch && d.r === String(rid))));
+  renderDl();
+}
+
+async function playDownloaded(ch, rid) {
+  const item = dlList().find(d => d.c === ch && d.r === String(rid));
+  if (!item) return;
+  const local = await cachedAudio(item.u);
+  if (!local) { $("dlState").textContent = "الملف مش موجود في الكاش"; return; }
+  $("audio").pause();
+  $("audio").src = local;
+  $("audio").play().catch(() => {});
+}
+
+function renderDl() {
+  const list = dlList();
+  $("dlListBtn").textContent = "السور المحملة (" + Number(list.length).toLocaleString("ar-EG") + ")";
+  const p = $("dlPanel");
+  p.replaceChildren();
+  if (!list.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = "مفيش سور محمّلة. افتح سورة واضغط تحميل.";
+    p.append(e);
+    return;
+  }
+  for (const d of list) {
+    const row = document.createElement("div");
+    row.className = "row";
+    const nm = document.createElement("span");
+    nm.className = "nm";
+    nm.innerHTML = "سورة " + d.n + " <small>" + mb(d.b) + "</small>";
+    const play = document.createElement("button");
+    play.type = "button"; play.textContent = "تشغيل";
+    play.onclick = () => playDownloaded(d.c, d.r);
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "del"; del.textContent = "حذف";
+    del.onclick = () => deleteDownloaded(d.c, d.r);
+    row.append(nm, play, del);
+    p.append(row);
+  }
+}
+
 async function loadAudio() {
   const c = current, id = $("reciter").value;
   $("audio").pause(); $("audio").removeAttribute("src"); $("audio").load();
@@ -258,7 +366,9 @@ async function loadAudio() {
   try {
     const d = await api("type=audio&id=" + id + "&chapter=" + c.id);
     const f = d.audio_files.find(a => a.chapter_id === c.id);
-    if (c === current && id === $("reciter").value && f) $("audio").src = f.audio_url;
+    if (c !== current || id !== $("reciter").value || !f) return;
+    const local = await cachedAudio(f.audio_url);
+    $("audio").src = local || f.audio_url;
   } catch { fail(); }
 }
 
@@ -481,6 +591,9 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 $("reciter").onchange = loadAudio;
+$("dlBtn").onclick = downloadSurah;
+$("dlListBtn").onclick = () => { $("dlPanel").hidden = !$("dlPanel").hidden; renderDl(); };
+renderDl();
 $("back").onclick = () => { $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("home").hidden = false; };
 
 (async () => {
