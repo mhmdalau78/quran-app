@@ -440,11 +440,12 @@ function shareVerseImage(c, v) {
   while (total > 720 && size > 34) { size -= 4; layout(); total = lines.length * lh(); }
 
   g.fillStyle = ink;
-  let y = 400 + (720 - total) / 2;
+  const top = 300, bottom = H - 330;
+  let y = top + (bottom - top - total) / 2 + size * 0.8;
   for (const line of lines) { g.fillText(line, W / 2, y); y += lh(); }
 
   // رقم الآية داخل دائرة ذهبية
-  const ny = Math.min(H - 250, y + 40);
+  const ny = Math.min(H - 230, y - lh() + size * 0.8 + 110);
   g.strokeStyle = gold; g.lineWidth = 3;
   g.beginPath(); g.arc(W / 2, ny - 14, 46, 0, Math.PI * 2); g.stroke();
   g.fillStyle = gold; g.font = "700 40px Tajawal, sans-serif";
