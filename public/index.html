@@ -137,7 +137,7 @@ footer .attr{opacity:.65}
 <body>
 <main>
 <header class="top"><h1>المصحف</h1><button id="theme" type="button" aria-label="تبديل الوضع الليلي"></button><button id="palBtn" type="button" aria-label="اختيار الألوان">الألوان</button></header>
-<p id="msg" role="status">جاري التحميل…</p>
+<p id="msg" role="status">جارٍ التحميل…</p>
 <section id="home">
 <button id="resume" hidden></button>
 <input id="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث">
@@ -192,7 +192,7 @@ const saveMarks = () => { try { localStorage.setItem("marks", JSON.stringify(mar
 const isMarked = (s, v) => marks.some(m => m.s === s && m.v === v);
 
 async function api(q) {
-  $("msg").textContent = "جاري التحميل…";
+  $("msg").textContent = "جارٍ التحميل…";
   const r = await fetch("/api/quran?" + q);
   if (!r.ok) throw new Error(r.status);
   const d = await r.json();
@@ -505,9 +505,9 @@ async function cachedAudio(url) {
 async function downloadSurah() {
   const c = current, rid = $("reciter").value;
   if (!c || !rid) return;
-  if (isDownloaded(c.id, rid)) { $("dlState").textContent = "السورة محمّلة بالفعل"; return; }
+  if (isDownloaded(c.id, rid)) { $("dlState").textContent = "السورة محمّلة بالفعل."; return; }
   $("dlBtn").disabled = true;
-  $("dlState").textContent = "جاري التحميل…";
+  $("dlState").textContent = "جارٍ التحميل…";
   try {
     const d = await api("type=audio&id=" + rid + "&chapter=" + c.id);
     const f = (d.audio_files || []).find(a => a.chapter_id === c.id);
@@ -522,7 +522,7 @@ async function downloadSurah() {
     setDlList(list);
     $("dlState").textContent = "تم التحميل · " + mb(buf.byteLength);
   } catch (e) {
-    $("dlState").textContent = "فشل التحميل، جرّب تاني";
+    $("dlState").textContent = "تعذّر التحميل، حاول مرة أخرى";
   } finally {
     $("dlBtn").disabled = false;
     renderDl();
@@ -542,7 +542,7 @@ async function playDownloaded(ch, rid) {
   const item = dlList().find(d => d.c === ch && d.r === String(rid));
   if (!item) return;
   const local = await cachedAudio(item.u);
-  if (!local) { $("dlState").textContent = "الملف مش موجود في الكاش"; return; }
+  if (!local) { $("dlState").textContent = "الملف غير موجود في الذاكرة المؤقتة"; return; }
   $("audio").pause();
   $("audio").src = local;
   $("audio").play().catch(() => {});
@@ -556,7 +556,7 @@ function renderDl() {
   if (!list.length) {
     const e = document.createElement("div");
     e.className = "empty";
-    e.textContent = "مفيش سور محمّلة. افتح سورة واضغط تحميل.";
+    e.textContent = "لا توجد سور محمّلة. افتح سورة ثم اضغط «تحميل السورة».";
     p.append(e);
     return;
   }
@@ -986,7 +986,7 @@ $("back").onclick = () => { $("audio").pause(); palette(0); $("reader").hidden =
     showTab(tab);
     let lastPage = 0;
     try { lastPage = Number(localStorage.getItem("lastPage")) || 0; } catch {}
-    if (lastPage > 1) { $("resume").hidden = false; $("resume").textContent = "كمّل من صفحة " + lastPage.toLocaleString("ar-EG"); $("resume").onclick = () => openPage(lastPage); }
+    if (lastPage > 1) { $("resume").hidden = false; $("resume").textContent = "متابعة من صفحة " + lastPage.toLocaleString("ar-EG"); $("resume").onclick = () => openPage(lastPage); }
   } catch { return fail(); }
   try {
     basmala = (await api("type=basmala")).verse.text_uthmani;
