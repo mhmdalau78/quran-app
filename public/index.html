@@ -117,7 +117,7 @@ body.mushaf-trial #mushaf{overflow:hidden;visibility:hidden;--sw:360px;--pill:rg
 :root[data-theme="dark"] body.mushaf-trial #mushaf{--pill:rgba(255,255,255,.07);box-shadow:none}
 
 
-.mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:0}
+.mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:9px}
 .mp-btn{font-family:Tajawal,sans-serif;font-size:13px;line-height:1;color:var(--ink);background:var(--pill);border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;opacity:.92;-webkit-tap-highlight-color:transparent}
 .mp-btn:active{opacity:.6}
 .mp-theme{min-width:38px;padding:0 8px;font-size:15px}
@@ -406,7 +406,7 @@ function fitMushafPage() {
   const ratio = 1538 / 720;
   let topOffset = box.getBoundingClientRect().top;
   if (!(topOffset >= 0) || topOffset > vh * 0.5) topOffset = 12 + safeT;
-  const FABZONE = 67; // مساحة فاضية تحت الورقة لزرار الصوت العايم (بعد ما خدنا ١٢ بكسل فوق)
+  const FABZONE = 58; // مساحة فاضية تحت الورقة لزرار الصوت العايم (بعد ما خدنا ١٢ بكسل فوق)
   const h = Math.max(240, Math.min(vh - topOffset - safeB - FABZONE, vw * ratio)), w = vw;
   box.style.setProperty("--sw", w.toFixed(2) + "px");
   box.style.fontSize = w.toFixed(2) + "px";
