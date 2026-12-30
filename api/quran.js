@@ -23,7 +23,7 @@ async function getToken() {
 }
 
 // الطلبات المسموحة بس
-function buildPath({ type, id, page, chapter }) {
+function buildPath({ type, id, page, chapter, key }) {
   // صفحة من المصحف (٦٠٤ صفحة)
   if (type === "page") {
     const p = Number(id);
@@ -49,8 +49,12 @@ function buildPath({ type, id, page, chapter }) {
   if (type === "basmala") return `verses/by_key/1:1?${fields}`;
   if (type === "verses" && n >= 1 && n <= 114) return `verses/by_chapter/${n}?${fields}&per_page=50&page=${p}`;
   if (type === "audio" && n >= 1 && c >= 1 && c <= 114) return `chapter_recitations/${n}/${c}`;
-  // تلاوة آية بآية عشان التشغيل يبدأ من الآية اللي في أعلى الصفحة
-  if (type === "ayat" && n >= 1 && c >= 1 && c <= 114) return `recitations/${n}/by_ayah/${c}?per_page=all`;
+  // تلاوة آية واحدة بمفتاحها (سورة:آية) عشان التشغيل يبدأ من الآية اللي في أعلى الصفحة
+  if (type === "ayat") {
+    const k = String(key || "");
+    if (n >= 1 && n <= 114 && /^\d{1,3}:\d{1,3}$/.test(k)) return `recitations/${n}/by_ayah/${k}`;
+    return null;
+  }
   return null;
 }
 

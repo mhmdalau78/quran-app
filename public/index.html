@@ -594,24 +594,27 @@ function renderDl() {
 }
 
 // ===== تشغيل آية بآية من مكان القراءة =====
-const vmapCache = new Map();
-async function verseMap(rid, chapter) {
-  const k = rid + "|" + chapter;
-  if (vmapCache.has(k)) return vmapCache.get(k);
-  let m = new Map();
-  try {
-    const d = await api("type=ayat&id=" + rid + "&chapter=" + chapter);
-    for (const a of (d.audio_files || [])) {
-      const key = a.verse_key || "";
-      const url = a.url || a.audio_url;
-      if (/^\d{1,3}:\d{1,3}$/.test(key) && url) m.set(key, url);
-    }
-  } catch {}
-  vmapCache.set(k, m);
-  return m;
+const AUDIO_BASE = "https://verses.quran.com/";
+const vurlCache = new Map();
+
+// رابط تلاوة آية واحدة: بنجيبه من Quran Foundation وبنخزنه في الكاش
+async function verseUrl(rid, key) {
+  const k = rid + "|" + key;
+  if (vurlCache.has(k)) return vurlCache.get(k);
+  const p = (async () => {
+    try {
+      const d = await api("type=ayat&id=" + rid + "&key=" + encodeURIComponent(key));
+      const f = (d.audio_files || [])[0] || {};
+      const u = f.url || f.audio_url || "";
+      if (!u) return "";
+      return /^https?:/.test(u) ? u : AUDIO_BASE + u.replace(/^\/+/, "");
+    } catch { return ""; }
+  })();
+  vurlCache.set(k, p);
+  return p;
 }
 
-let vq = { on: false, keys: [], urls: [], i: 0, chapter: 0, rid: "" };
+let vq = { on: false, keys: [], i: 0, chapter: 0, rid: "" };
 
 function clearHl() { document.querySelectorAll("#mushaf .v.on").forEach(e => e.classList.remove("on")); }
 function hlVerse(key) {
@@ -641,17 +644,17 @@ async function cacheVerse(url) {
   } catch {}
 }
 
+// التشغيل بيبدأ من الآية اللي فوق الصفحة اللي هو واقف عليها
 async function startVersePlayback(startKey) {
   const s = surahOf(startKey) || current;
   const rid = $("reciter").value;
   if (!s || !rid) return false;
-  const m = await verseMap(rid, s.id);
-  if (!m.size) return false;
-  const keys = [...m.keys()].sort((a, b) => Number(a.split(":")[1]) - Number(b.split(":")[1]));
-  const urls = keys.map(k => m.get(k));
+  const count = Number(s.verses_count || (s.verses && s.verses.length) || 0);
+  if (!count) return false;
+  const keys = Array.from({ length: count }, (_, n) => s.id + ":" + (n + 1));
   let i = keys.indexOf(startKey);
   if (i < 0) i = 0;
-  vq = { on: true, keys, urls, i, chapter: s.id, rid };
+  vq = { on: true, keys, i, chapter: s.id, rid };
   await playVerseAt(i);
   return true;
 }
@@ -660,7 +663,11 @@ async function playVerseAt(i) {
   if (!vq.on) return;
   if (i >= vq.keys.length) { stopVerse(); return; }
   vq.i = i;
-  const key = vq.keys[i], url = vq.urls[i];
+  const key = vq.keys[i];
+  const url = await verseUrl(vq.rid, key);
+  if (!vq.on) return;
+  if (!url) { stopVerse(); return; }
+  verseUrl(vq.rid, vq.keys[i + 1] || key);          // نجهّز اللي بعده
   const local = await cachedAudio(url);
   const a = $("audio");
   a.src = local || url;
