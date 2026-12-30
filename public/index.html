@@ -747,10 +747,16 @@ window.addEventListener("scroll", () => closeSheet(), { passive: true });
 
 function drawMarks() {
   const btn = $("marksBtn"), box = $("marksList");
-  btn.hidden = !marks.length;
-  btn.textContent = `العلامات (${marks.length.toLocaleString("ar-EG")})`;
+  if (!box) return;
+  if (btn) { btn.hidden = !marks.length; btn.textContent = `العلامات (${marks.length.toLocaleString("ar-EG")})`; }
   box.replaceChildren();
-  if (!marks.length) { box.hidden = true; return; }
+  if (!marks.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "لا توجد علامات مرجعية بعد. اضغط على أي آية واختر «علامة مرجعية».";
+    box.append(empty);
+    return;
+  }
   for (const m of marks) {
     const row = document.createElement("div");
     row.className = "row";
@@ -926,7 +932,7 @@ document.addEventListener("click", e => {
 if (chosen !== null) applyPal(chosen);
 };
 paintTheme();
-$("marksBtn").onclick = () => { $("marksList").hidden = !$("marksList").hidden; };
+const _mb = $("marksBtn"); if (_mb) _mb.onclick = () => showTab("marks");
 
 // تثبيت التطبيق على الموبايل
 let installEvent = null;
