@@ -1,0 +1,66 @@
+name: Build Mushaf APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/apk.yml'
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Init TWA project
+        run: |
+          mkdir -p twa
+          cd twa
+          printf 'n\ny\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n' | bubblewrap init \
+            --manifest https://quran-app-mido-443e.vercel.app/manifest.webmanifest \
+            --directory . --skipPwaValidation || true
+          echo "--- files ---"
+          ls -la
+          test -f twa-manifest.json
+
+      - name: Configure app identity
+        run: |
+          cd twa
+          jq --arg ks "$GITHUB_WORKSPACE/twa/android.keystore" \
+             '.packageId="com.mhmdalau.mushaf"
+              | .name="المصحف"
+              | .launcherName="المصحف"
+              | .appVersionName="1.0.0"
+              | .appVersionCode=1
+              | .signingKey={path:$ks, alias:"mushaf"}' twa-manifest.json > m.json
+          mv m.json twa-manifest.json
+          cat twa-manifest.json
+
+      - name: Build signed APK
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          cd twa
+          printf '%s\n%s\n' "$KS_PASS" "$KS_PASS" | bubblewrap build --skipPwaValidation
+          ls -la
+          find . -name '*.apk' -maxdepth 3 -exec ls -l {} \;
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v1
+          name: Mushaf APK
+          body: Signed Trusted Web Activity build of the Mushaf PWA.
+          files: twa/app-release-signed.apk
