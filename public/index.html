@@ -65,16 +65,69 @@ button{cursor:pointer}
 .picker button{border-radius:10px;padding:0;width:34px;height:34px;border:2px solid var(--line)}
 .picker button.on{border-color:var(--ink)}
 .picker .auto{width:100%;height:auto;padding:9px;font-size:.85rem;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px}
-#mushaf{font-family:"Amiri Quran",serif;font-size:1.95rem;line-height:2.05;text-align:justify;text-justify:inter-word;word-spacing:.02em;text-align-last:center;hyphens:none}
-.pagehead{display:flex;justify-content:space-between;align-items:center;font-family:Tajawal,sans-serif;font-size:.78rem;color:var(--green);border-bottom:1px solid var(--line);padding:6px 2px;margin-bottom:10px}
-.pagehead #name{font-weight:700}
-.band{position:relative;display:flex;align-items:center;justify-content:center;margin:18px 0 12px;font-family:Tajawal,sans-serif;color:var(--green);font-weight:700;font-size:1.02rem;letter-spacing:.02em}
-.band::before,.band::after{content:"";flex:1;height:12px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);opacity:.8}
-.band::before{margin-left:10px;border-left:1px solid var(--gold);border-radius:8px 0 0 8px}
-.band::after{margin-right:10px;border-right:1px solid var(--gold);border-radius:0 8px 8px 0}
-.band span{padding:2px 18px;background:var(--card);border:1px solid var(--gold);border-radius:8px;white-space:nowrap}
-.basmala{text-align:center;font-size:1.75rem;line-height:1.9;margin:10px 0 16px;color:var(--ink)}
-.pagefoot{text-align:center;font-family:Tajawal,sans-serif;color:var(--gold);font-size:.85rem;margin:14px 0 4px}
+/* صفحة المصحف: ورقة فاتحة بإطار رفيع، وليها هويتها المستقلة عن ألوان التطبيق */
+.pagehead{display:flex;justify-content:space-between;align-items:center;font-family:Tajawal,sans-serif;font-size:.72rem;color:#7b8a83;padding:2px 4px 8px}
+.sheet{--sheet-bg:#fffdf6;--sheet-ink:#15201b;--sheet-green:#0b4a3a;--sheet-gold:#b8912f;
+  background:var(--sheet-bg);color:var(--sheet-ink);border:1px solid #dcd3bd;border-radius:10px;
+  box-shadow:0 8px 26px rgba(11,40,32,.12);padding:16px 14px 12px;position:relative}
+.sheet::before{content:"";position:absolute;inset:6px;border:1px solid rgba(184,145,47,.55);border-radius:7px;pointer-events:none}
+.sheet::after{content:"";position:absolute;inset:11px;border:1px solid rgba(11,74,58,.18);border-radius:6px;pointer-events:none}
+#mushaf{font-family:"Amiri Quran",serif;font-size:1.95rem;line-height:2.05;text-align:justify;text-justify:inter-word;
+  word-spacing:.02em;text-align-last:center;color:var(--sheet-ink)}
+.band{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 12px;
+  border-top:1.5px solid var(--sheet-green);border-bottom:1.5px solid var(--sheet-green);padding:6px 0;color:var(--sheet-gold)}
+.band .orn{flex:1;height:18px;color:var(--sheet-gold);opacity:.95}
+.band .orn.r{transform:scaleX(-1)}
+.band span{font-family:"Amiri Quran",serif;font-size:1.08rem;font-weight:700;white-space:nowrap;color:var(--sheet-green);
+  border:1.5px solid var(--sheet-gold);border-radius:8px;padding:2px 16px;background:rgba(184,145,47,.07);position:relative}
+.band span::before,.band span::after{content:"";position:absolute;top:50%;width:5px;height:5px;background:var(--sheet-green);transform:translateY(-50%) rotate(45deg)}
+.band span::before{left:-12px}.band span::after{right:-12px}
+.basmala{text-align:center;font-family:"Amiri Quran",serif;font-size:1.7rem;line-height:1.9;margin:6px 0 2px;color:var(--sheet-ink)}
+.basrule{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 14px;color:var(--sheet-gold)}
+.basrule i{display:block;height:1px;background:currentColor;width:72px;opacity:.8}
+.basrule b{display:block;width:6px;height:6px;background:currentColor;transform:rotate(45deg)}
+.pagefoot{font-family:Tajawal,sans-serif;font-size:.82rem;color:#6f7f78;padding:10px 6px 2px;text-align:center}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:1.45em;height:1.45em;margin:0 .14em;padding:0 .1em;
+  border:1.4px solid var(--sheet-gold);border-radius:50%;color:var(--sheet-green);font-family:Tajawal,sans-serif;
+  font-size:.5em;line-height:1;vertical-align:baseline;transform:translateY(.06em);background:rgba(184,145,47,.06)}
+.v.marked{box-shadow:inset 0 -2px 0 var(--sheet-gold)}
+.v.hl{background:rgba(168,123,30,.14);background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:8px;transition:background-color .6s ease}
+.top{position:relative;display:flex;align-items:center;justify-content:center}
+.top #theme{position:absolute;left:0;top:0;font-size:.8rem;padding:8px 12px;color:var(--green);border-color:var(--line)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.pager button{flex:0 0 auto;font-size:.9rem}
+.pager button:disabled{opacity:.35;cursor:default}
+#pcount{color:var(--green);font-weight:700;font-size:.9rem}
+.top #palBtn{position:absolute;right:0;top:0;font-size:.8rem;padding:8px 12px;color:var(--green);border-color:var(--line)}
+.picker{position:fixed;z-index:70;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;gap:8px;width:196px;font-family:Tajawal,sans-serif}
+.picker button{border-radius:10px;padding:0;width:34px;height:34px;border:2px solid var(--line)}
+.picker button.on{border-color:var(--ink)}
+.picker .auto{width:100%;height:auto;padding:9px;font-size:.85rem;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px}
+/* صفحة المصحف: ورقة فاتحة بإطار رفيع، وليها هويتها المستقلة عن ألوان التطبيق */
+.pagehead{display:flex;justify-content:space-between;align-items:center;font-family:Tajawal,sans-serif;font-size:.72rem;color:#7b8a83;padding:2px 4px 8px}
+.sheet{--sheet-bg:#fffdf7;--sheet-ink:#141414;--sheet-green:#0d6b4f;--sheet-gold:#b8912f;--sheet-rule:#cfd9d2;
+  background:var(--sheet-bg);color:var(--sheet-ink);border:1px solid #e2ded2;border-radius:6px;
+  box-shadow:0 6px 22px rgba(20,30,25,.10);padding:14px 12px 10px;position:relative}
+#mushaf{font-family:"Amiri Quran",serif;font-size:1.95rem;line-height:2.05;text-align:justify;text-justify:inter-word;
+  word-spacing:.02em;text-align-last:center;color:var(--sheet-ink)}
+.band{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px;
+  border-top:1px solid var(--sheet-green);border-bottom:1px solid var(--sheet-green);padding:5px 0;color:var(--sheet-green)}
+.band .orn{flex:1;height:20px;color:var(--sheet-green);opacity:.9}
+.band .orn.r{transform:scaleX(-1)}
+.band span{font-family:"Amiri Quran",serif;font-size:1.05rem;font-weight:700;white-space:nowrap;
+  border:1.5px solid var(--sheet-green);border-radius:6px;padding:1px 14px;position:relative}
+.band span::before,.band span::after{content:"";position:absolute;top:50%;width:4px;height:4px;background:var(--sheet-gold);transform:translateY(-50%) rotate(45deg)}
+.band span::before{left:-11px}.band span::after{right:-11px}
+.basmala{text-align:center;font-family:"Amiri Quran",serif;font-size:1.7rem;line-height:1.9;margin:6px 0 4px;color:var(--sheet-ink)}
+.basrule{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;color:var(--sheet-gold)}
+.basrule i{display:block;height:1px;background:var(--sheet-gold);width:70px;opacity:.75}
+.basrule b{display:block;width:5px;height:5px;background:var(--sheet-gold);transform:rotate(45deg)}
+.pagefoot{font-family:Tajawal,sans-serif;font-size:.8rem;color:#7b8a83;padding:8px 4px 2px;text-align:left}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:1.45em;height:1.45em;margin:0 .14em;padding:0 .1em;
+  border:1.2px solid var(--sheet-green);border-radius:50%;color:var(--sheet-green);font-family:Tajawal,sans-serif;
+  font-size:.5em;line-height:1;vertical-align:baseline;transform:translateY(.06em);background:transparent}
+.v.marked{box-shadow:inset 0 -2px 0 var(--sheet-gold)}
+.v.hl{background:rgba(184,145,47,.14);border-radius:6px}
 #reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 12px;margin-top:10px;transition:background-color .45s ease,border-color .45s ease}
 #reader #back{margin-bottom:8px}
 .num{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;margin:0 .16em;padding:0 .12em;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Tajawal,sans-serif;font-size:.52em;line-height:1;vertical-align:baseline;transform:translateY(.08em);background:transparent;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--gold) inset}
@@ -107,8 +160,10 @@ footer .attr{opacity:.65}
 </section>
 <section id="reader" hidden>
 <button id="back">كل السور</button>
-<div id="pagehead" class="pagehead"><span id="meta"></span><span id="name"></span></div>
+<div class="pagehead"><span id="latinName"></span><span id="metaLatin"></span></div>
+<div class="sheet" id="sheet">
 <div id="mushaf" translate="no"></div>
+</div>
 <div class="pagefoot"><span id="pfoot"></span></div>
 <div id="pager" class="pager" hidden>
 <button id="prev" type="button">‹ السابقة</button>
@@ -167,6 +222,8 @@ function drawList() {
     }));
 }
 
+const ORNAMENT = '<svg class="orn" viewBox="0 0 140 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 H26" stroke="currentColor" stroke-width="1.1"/><path d="M26 10 l8 -6 l8 6 l-8 6 Z" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M42 10 l10 -7 l10 7 l-10 7 Z" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="66" cy="10" r="2.6" fill="currentColor"/><path d="M74 10 l8 -6 l8 6 l-8 6 Z" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M90 10 H140" stroke="currentColor" stroke-width="1.1"/></svg>';
+
 function surahOf(key) {
   const id = Number(String(key || "").split(":")[0]);
   return chapters.find(c => c.id === id);
@@ -203,15 +260,17 @@ async function loadPage(focusKey) {
       if (s && v.verse_number === 1) {
         const band = document.createElement("div");
         band.className = "band";
-        const sp = document.createElement("span");
-        sp.textContent = "سُورَةُ " + s.name_arabic;
-        band.append(sp);
+        band.innerHTML = ORNAMENT + `<span>سُورَةُ ${s.name_arabic}</span>` + ORNAMENT.replace('class="orn"', 'class="orn r"');
         box.append(band);
         if (s.id !== 9 && s.id !== 1 && basmala) {
           const b = document.createElement("div");
           b.className = "basmala";
           b.textContent = basmala;
           box.append(b);
+          const rule = document.createElement("div");
+          rule.className = "basrule";
+          rule.innerHTML = "<i></i><b></b><i></i>";
+          box.append(rule);
         }
       }
       if (s) shown = s;
@@ -230,11 +289,12 @@ async function loadPage(focusKey) {
     const first = verses[0] || {};
     current = surahOf(first.verse_key) || current;
     if (current) palette(current.id);
-    $("name").textContent = shown ? "سورة " + shown.name_arabic : "";
-    $("meta").textContent = first.juz_number
-      ? `الجزء ${Number(first.juz_number).toLocaleString("ar-EG")} · الحزب ${Number(first.hizb_number || 0).toLocaleString("ar-EG")}`
-      : "";
-    $("pfoot").textContent = page.toLocaleString("ar-EG");
+    $("latinName").textContent = shown ? "سورة " + shown.name_arabic : "";
+    const juz = Number(first.juz_number || 0), hizb = Number(first.hizb_number || 0);
+    const rub = Number(first.rub_el_hizb_number || 0);
+    const half = rub && rub % 2 === 1 ? "نصف " : "";
+    $("metaLatin").textContent = juz ? `الجزء ${juz.toLocaleString("ar-EG")} · ${half}الحزب ${hizb.toLocaleString("ar-EG")}` : "";
+    $("pfoot").textContent = `صفحة ${page.toLocaleString("ar-EG")}`;
     $("pcount").textContent = `صفحة ${page.toLocaleString("ar-EG")} من ${TOTAL_PAGES.toLocaleString("ar-EG")}`;
     $("pager").hidden = false;
     $("prev").disabled = page <= 1;
