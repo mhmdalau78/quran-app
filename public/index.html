@@ -352,10 +352,16 @@ function fitMushafPage() {
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   const bsm = body.querySelector(".mp-bsm");
   if (bsm) {
-    bsm.style.fontSize = "";
-    bsm.style.lineHeight = "1.35";
+    bsm.style.fontSize = fs.toFixed(2) + "px";
+    bsm.style.lineHeight = "1.25";
     const bw = bsm.scrollWidth;
-    if (bw > 0) bsm.style.fontSize = Math.max(fs, Math.min(fs * 1.9, fs * (innerW * 0.72) / bw)).toFixed(2) + "px";
+    if (bw > 0) {
+      const k = (innerW * 0.72) / bw;
+      bsm.style.fontSize = (fs * k).toFixed(2) + "px";
+      bsm.style.transform = "scaleY(1.75)";
+      bsm.style.transformOrigin = "center";
+      bsm.style.padding = ".22em 0 .18em";
+    }
   }
 }
 addEventListener("resize", fitMushafPage);
