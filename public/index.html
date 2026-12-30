@@ -117,7 +117,7 @@ body.mushaf-trial #theme{position:fixed;top:6px;inset-inline-end:8px;background:
 #pagehead span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-family:Tajawal,sans-serif;font-size:.7rem;color:var(--ink);opacity:.8;background:transparent;white-space:nowrap}
 #mushaf{color:var(--ink)}
 .mp-line{line-height:1.62}
-.mp-bsm{font-family:"Amiri Quran Local","Amiri Quran",serif;font-size:.92em;color:var(--ink);opacity:.95}
+.mp-bsm{font-family:"Amiri Quran Local","Amiri Quran",serif;font-size:1em;color:var(--ink);opacity:.95;text-align:center;text-align-last:center;padding:.1em 0}
 .mp-end{color:var(--green)}
 .vmark.rosette{width:1.5em;height:1.5em;vertical-align:-.36em;color:var(--green);margin:0 .08em}
 .pagefoot{display:flex;justify-content:center;margin:4px 0 0}
@@ -126,7 +126,7 @@ body.mushaf-trial #theme{position:fixed;top:6px;inset-inline-end:8px;background:
 .mp-line>span{display:inline;white-space:nowrap}
 .mp-line>span+span{margin-inline-start:.18em}
 .mp-end{font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--gold)}
-.mp-bsm{justify-content:center;font-family:"uthmanic","KFGQPC HAFS",serif}
+.mp-bsm{text-align:center;text-align-last:center;font-family:"uthmanic","KFGQPC HAFS",serif}
 .mp-band{display:flex;align-items:center;justify-content:center;gap:8px;font-family:Tajawal,sans-serif;color:var(--green);font-size:.8em}
 .mp-band::before,.mp-band::after{content:"";flex:1;height:8px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);border-radius:6px;opacity:.7}
 .mp-band span{border:1px solid var(--gold);border-radius:9px;padding:1px 12px;background:var(--card);font-size:.95em}
@@ -305,7 +305,7 @@ async function openPage(p, focusKey) {
   try { localStorage.setItem("lastPage", page); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
   document.body.classList.toggle("mushaf-trial", !!window.USE_WORD_PAGE);
-  if (window.USE_WORD_PAGE && chosen === null) applyPal(0);
+  if (window.USE_WORD_PAGE && chosen === null) { chosen = 0; applyPal(0); }
   setPlayerOpen(localStorage.getItem("playerOpen") === "1", false);
   $("mushaf").replaceChildren();
   closeSheet();
@@ -336,7 +336,7 @@ function fitMushafPage() {
   const widest = Math.max(...rows.map(r => [...r.children].reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)));
   const byWidth = widest > 0 ? 20 * box.clientWidth / widest * 0.99 : 20;
   const top = box.getBoundingClientRect().top;
-  const avail = Math.max(240, window.innerHeight - top - 96);
+  const avail = Math.max(240, window.innerHeight - top - (document.body.classList.contains("mushaf-trial") ? 26 : 96));
   const byHeight = avail / (rows.length * 1.55);
   box.style.fontSize = Math.max(9, Math.min(byWidth, byHeight)).toFixed(2) + "px";
 }
