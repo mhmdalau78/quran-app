@@ -28,6 +28,15 @@ input{width:100%}
 button{cursor:pointer}
 #list button{display:flex;justify-content:space-between;width:100%;margin-top:8px}
 #list small{color:var(--gold)}
+#marksBtn{display:flex;justify-content:space-between;width:100%;margin-top:8px;color:var(--green);font-weight:700}
+#marksList .row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;transition:background-color .45s ease,border-color .45s ease}
+#marksList .row button{flex:1;text-align:right;background:none;border:0;padding:0;color:var(--ink);font-weight:400}
+#marksList .row small{display:block;color:var(--gold);font-size:.8rem;margin-top:2px}
+#marksList .del{flex:0 0 auto;color:var(--gold);font-size:1.1rem;padding:0 4px}
+.v .mark{background:none;border:0;padding:0 4px;margin:0;font-size:.85rem;line-height:1;color:var(--ink);opacity:.22;vertical-align:middle;transition:opacity .2s,color .2s}
+.v .mark:hover,.v .mark:focus-visible{opacity:.65}
+.v .mark.on{opacity:1;color:var(--gold)}
+.v.hl{background:rgba(168,123,30,.14);background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:8px;transition:background-color .6s ease}
 #verses{font-family:"Amiri Quran",serif;font-size:1.8rem;line-height:2.6;text-align:justify;word-spacing:.04em}
 #reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:12px;transition:background-color .45s ease,border-color .45s ease}
 #reader #back{margin-bottom:8px}
@@ -49,6 +58,8 @@ footer .attr{opacity:.65}
 <section id="home">
 <button id="resume" hidden></button>
 <input id="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث">
+<button id="marksBtn" hidden></button>
+<div id="marksList" hidden></div>
 <div id="list"></div>
 </section>
 <section id="reader" hidden>
@@ -70,6 +81,12 @@ footer .attr{opacity:.65}
 const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
 let chapters = [], current = null, page = 1, basmala = "";
+
+// العلامات المرجعية بتتحفظ على الجهاز نفسه
+let marks = [];
+try { marks = JSON.parse(localStorage.getItem("marks") || "[]") || []; } catch { marks = []; }
+const saveMarks = () => { try { localStorage.setItem("marks", JSON.stringify(marks)); } catch {} };
+const isMarked = (s, v) => marks.some(m => m.s === s && m.v === v);
 
 async function api(q) {
   $("msg").textContent = "جاري التحميل…";
@@ -122,10 +139,24 @@ async function loadVerses() {
     const d = await api(`type=verses&id=${c.id}&page=${page}`);
     if (c !== current) return;
     for (const v of d.verses) {
+      const wrap = document.createElement("span");
+      wrap.className = "v";
+      wrap.dataset.v = v.verse_number;
       const n = document.createElement("span");
       n.className = "num";
       n.textContent = ` ﴿${v.verse_number.toLocaleString("ar-EG")}﴾ `;
-      $("verses").append(v.text_uthmani, n);
+      const m = document.createElement("button");
+      m.type = "button";
+      m.className = "mark" + (isMarked(c.id, v.verse_number) ? " on" : "");
+      m.title = "علامة مرجعية";
+      m.setAttribute("aria-label", "علامة مرجعية على الآية " + v.verse_number);
+      m.textContent = "☆";
+      m.onclick = () => {
+        toggleMark(c.id, v.verse_number, c.name_arabic, v.text_uthmani);
+        m.classList.toggle("on", isMarked(c.id, v.verse_number));
+      };
+      wrap.append(v.text_uthmani, n, m);
+      $("verses").append(wrap);
     }
     page = d.pagination.next_page;
     $("more").hidden = !page;
@@ -144,8 +175,66 @@ async function loadAudio() {
   } catch { fail(); }
 }
 
+// العلامات: إضافة، مسح، والقفز للسورة والآية
+function toggleMark(s, v, name, text) {
+  if (isMarked(s, v)) marks = marks.filter(m => !(m.s === s && m.v === v));
+  else {
+    marks.unshift({ s, v, n: name, t: (text || "").slice(0, 70), ts: Date.now() });
+    if (marks.length > 100) marks.length = 100;
+  }
+  saveMarks();
+  drawMarks();
+}
+
+function refreshMarks() {
+  document.querySelectorAll("#verses .v").forEach(el => {
+    const on = !!current && isMarked(current.id, Number(el.dataset.v));
+    const b = el.querySelector(".mark");
+    if (b) b.classList.toggle("on", on);
+  });
+}
+
+function drawMarks() {
+  const btn = $("marksBtn"), box = $("marksList");
+  btn.hidden = !marks.length;
+  btn.textContent = `العلامات (${marks.length.toLocaleString("ar-EG")})`;
+  box.replaceChildren();
+  if (!marks.length) { box.hidden = true; return; }
+  for (const m of marks) {
+    const row = document.createElement("div");
+    row.className = "row";
+    const go = document.createElement("button");
+    go.type = "button";
+    go.innerHTML = `${m.n} · آية ${Number(m.v).toLocaleString("ar-EG")}<small>${m.t || ""}</small>`;
+    go.onclick = () => jump(m.s, m.v);
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "✕";
+    del.setAttribute("aria-label", "حذف العلامة");
+    del.onclick = () => { marks = marks.filter(x => !(x.s === m.s && x.v === m.v)); saveMarks(); drawMarks(); refreshMarks(); };
+    row.append(go, del);
+    box.append(row);
+  }
+}
+
+async function jump(s, v) {
+  const c = chapters.find(x => x.id === s);
+  if (!c) return;
+  await open(c);
+  let guard = 0;
+  while (!$("verses").querySelector(`.v[data-v="${v}"]`) && page && guard++ < 12) await loadVerses();
+  const el = $("verses").querySelector(`.v[data-v="${v}"]`);
+  if (el) {
+    el.scrollIntoView({ block: "center" });
+    el.classList.add("hl");
+    setTimeout(() => el.classList.remove("hl"), 2600);
+  }
+}
+
 $("search").oninput = drawList;
 $("more").onclick = loadVerses;
+$("marksBtn").onclick = () => { $("marksList").hidden = !$("marksList").hidden; };
 $("reciter").onchange = loadAudio;
 $("back").onclick = () => { $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("home").hidden = false; };
 
@@ -153,6 +242,7 @@ $("back").onclick = () => { $("audio").pause(); palette(0); $("reader").hidden =
   try {
     chapters = (await api("type=chapters")).chapters;
     drawList();
+    drawMarks();
     let last;
     try { last = chapters.find(c => c.id == localStorage.getItem("last")); } catch {}
     if (last) { $("resume").hidden = false; $("resume").textContent = "كمّل سورة " + last.name_arabic; $("resume").onclick = () => open(last); }
