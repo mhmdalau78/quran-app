@@ -113,20 +113,9 @@ body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-sh
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager,body.mushaf-trial #pfoot,body.mushaf-trial #pcount,body.mushaf-trial #pagehead,body.mushaf-trial #trialLink{display:none!important}
 body.mushaf-trial #back{position:fixed;top:6px;inset-inline-start:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
 body.mushaf-trial #theme{position:fixed;top:6px;inset-inline-end:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
-body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:transparent;box-shadow:none;font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.085em .010em .075em;box-sizing:border-box;position:relative}
+body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:transparent;box-shadow:none;font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.085em .045em .075em;box-sizing:border-box;position:relative}
 :root[data-theme="dark"] body.mushaf-trial #mushaf{--pill:rgba(255,255,255,.07);box-shadow:none}
-/* ===== تجربة إطار الصفحة: (أ) إطار ذهبي مزخرف، (ب) بدون إطار بلمسة ذهبية أدفأ ===== */
-body.mp-frame #mushaf{padding:.100em .030em .088em}
-body.mp-frame #mushaf::before{content:"";position:absolute;inset:.013em;border:1.5px solid var(--gold);opacity:.62;pointer-events:none;border-radius:3px}
-body.mp-frame #mushaf::after{content:"";position:absolute;inset:.021em;border:1px solid var(--gold);opacity:.28;pointer-events:none;border-radius:2px}
-body.mp-frame #mushaf .mp-corner{position:absolute;width:.014em;height:.014em;background:var(--gold);opacity:.75;transform:rotate(45deg);pointer-events:none}
-body.mp-frame #mushaf .mp-corner.tl{top:.016em;left:.016em}
-body.mp-frame #mushaf .mp-corner.tr{top:.016em;right:.016em}
-body.mp-frame #mushaf .mp-corner.bl{bottom:.016em;left:.016em}
-body.mp-frame #mushaf .mp-corner.br{bottom:.016em;right:.016em}
-body.mp-warm .mp-pill,body.mp-warm .mp-pg{color:var(--gold);background:transparent;border:1px solid rgba(217,184,119,.38)}
-body.mp-warm .mp-top{border-bottom:1px solid rgba(217,184,119,.42);padding-bottom:.008em}
-body.mp-warm .mp-foot{border-top:1px solid rgba(217,184,119,.28);padding-top:.010em}
+
 
 .mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.02em;margin-bottom:.012em}
 .mp-pill{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.004em .042em;white-space:nowrap;opacity:.95}
@@ -333,9 +322,6 @@ async function openPage(p, focusKey) {
   try { localStorage.setItem("lastPage", page); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
   document.body.classList.toggle("mushaf-trial", !!window.USE_WORD_PAGE);
-  const mpq = new URLSearchParams(location.search);
-  document.body.classList.toggle("mp-frame", mpq.get("frame") === "1");
-  document.body.classList.toggle("mp-warm", mpq.get("warm") === "1");
   if (window.USE_WORD_PAGE && chosen === null) { chosen = 0; applyPal(0); }
   setPlayerOpen(localStorage.getItem("playerOpen") === "1", false);
   $("mushaf").replaceChildren();
@@ -386,13 +372,13 @@ function fitMushafPage() {
     for (const k of r.children) wsum += k.getBoundingClientRect().width;
     maxNat = Math.max(maxNat, wsum);
   }
-  const fs = Math.max(7, 20 * innerW * 0.945 / Math.max(1, maxNat));
+  const fs = Math.max(7, 20 * innerW * 0.978 / Math.max(1, maxNat));
   body.style.fontSize = fs.toFixed(2) + "px";
   const cap = rows.length <= 12 ? 4.0 : 1.95;
   const lh = Math.min(cap, Math.max(1.42, (body.clientHeight / rows.length) / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   // توزيع الفراغ بين الكلمات بحد أقصى، وبعد كده السطر يتوسّط بدل ما يتمطّط
-  const maxGap = fs * 0.95;
+  const maxGap = fs * 1.55;
   for (const r of rows) {
     if (r.classList.contains("mp-bsm") || r.classList.contains("mp-band")) continue;
     const kids = [...r.children];
@@ -439,13 +425,6 @@ async function renderWordsPage(d, wanted) {
 
   const total = wanted <= 2 ? 8 : 15;
   const box = $("mushaf");
-  if (document.body.classList.contains("mp-frame")) {
-    for (const k of ["tl", "tr", "bl", "br"]) {
-      const c = document.createElement("i");
-      c.className = "mp-corner " + k;
-      box.append(c);
-    }
-  }
   box.replaceChildren();
   box.classList.add("mushaf-lines");
   box.style.fontSize = "";
