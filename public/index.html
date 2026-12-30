@@ -117,12 +117,12 @@ body.mushaf-trial #mushaf{overflow:hidden;visibility:hidden;--sw:360px;--pill:rg
 :root[data-theme="dark"] body.mushaf-trial #mushaf{--pill:rgba(255,255,255,.07);box-shadow:none}
 
 
-.mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:9px}
-.mp-btn{font-family:Tajawal,sans-serif;font-size:13px;line-height:1;color:var(--ink);background:var(--pill);border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;opacity:.92;-webkit-tap-highlight-color:transparent}
+.mp-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.35em;margin-bottom:9px;font-size:15px;min-width:0;overflow:hidden}
+.mp-btn{font-family:Tajawal,sans-serif;font-size:.88em;line-height:1;color:var(--ink);background:var(--pill);border:1px solid var(--line);border-radius:999px;min-height:2.5em;padding:0 .85em;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;opacity:.92;-webkit-tap-highlight-color:transparent}
 .mp-btn:active{opacity:.6}
-.mp-theme{min-width:38px;padding:0 8px;font-size:15px}
-.mp-pill{font-family:Tajawal,sans-serif;font-size:14px;line-height:1.25;color:var(--ink);background:var(--pill);border-radius:999px;padding:5px 14px;white-space:nowrap;opacity:.95}
-.mp-pill.mp-name{font-size:17.5px;font-weight:700;padding:5px 18px;letter-spacing:0}
+.mp-theme{min-width:2.5em;padding:0 .5em;font-size:.95em}
+.mp-pill{font-family:Tajawal,sans-serif;font-size:.95em;line-height:1.25;color:var(--ink);background:var(--pill);border-radius:999px;padding:.35em .95em;white-space:nowrap;opacity:.95;flex:0 0 auto}
+.mp-pill.mp-name{font-size:1.18em;font-weight:700;padding:.3em 1.05em;letter-spacing:0}
 .mp-lines{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
 .mp-foot{flex:none;display:flex;justify-content:center;margin-top:.012em}
 .mp-pg{font-family:Tajawal,sans-serif;font-size:.0340em;line-height:1.75;color:var(--ink);background:var(--pill);border-radius:999px;padding:.003em .032em;opacity:.95}
@@ -393,6 +393,18 @@ function loadFont(name, url) {
   return fontJobs.get(name);
 }
 
+function fitMushafRow(box) {
+  const top = box && box.querySelector(".mp-top");
+  if (!top) return;
+  let base = 15;
+  top.style.fontSize = base + "px";
+  let guard = 0;
+  while (top.scrollWidth > top.clientWidth + 1 && base > 9 && guard++ < 24) {
+    base -= 0.5;
+    top.style.fontSize = base.toFixed(2) + "px";
+  }
+}
+
 function fitMushafPage() {
   const box = $("mushaf");
   if (!box || !box.classList.contains("mushaf-lines")) return;
@@ -412,6 +424,7 @@ function fitMushafPage() {
   box.style.fontSize = w.toFixed(2) + "px";
   box.style.height = h.toFixed(2) + "px";
   box.style.aspectRatio = "auto";
+  fitMushafRow(box);
   const body = box.querySelector(".mp-lines");
   if (!body) return;
   const rows = [...body.children];
@@ -424,10 +437,14 @@ function fitMushafPage() {
     for (const k of r.children) wsum += k.getBoundingClientRect().width;
     maxNat = Math.max(maxNat, wsum);
   }
-  const fs = Math.max(7, 20 * innerW * 0.978 / Math.max(1, maxNat));
-  body.style.fontSize = fs.toFixed(2) + "px";
+  let fs = Math.max(7, 20 * innerW * 0.978 / Math.max(1, maxNat));
   const cap = rows.length <= 12 ? 4.0 : 2.12;
-  const lh = Math.min(cap, Math.max(1.42, (body.clientHeight / rows.length) / fs));
+  const per = body.clientHeight / rows.length;
+  const MIN_LH = 1.42;
+  // لو الصفحة مليانة سطور أكتر من المساحة، نصغّر الخط بدل ما آخر سطر يتقطع
+  if (per / fs < MIN_LH) fs = Math.max(6, per / MIN_LH * 0.985);
+  body.style.fontSize = fs.toFixed(2) + "px";
+  const lh = Math.min(cap, Math.max(MIN_LH, per / fs));
   for (const r of rows) r.style.lineHeight = lh.toFixed(3);
   // توزيع الفراغ بين الكلمات بحد أقصى، وبعد كده السطر يتوسّط بدل ما يتمطّط
   const maxGap = fs * 1.55;
