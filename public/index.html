@@ -125,7 +125,8 @@ body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);widt
 .mp-line{display:flex;justify-content:space-between;align-items:baseline;font-size:1em;line-height:1.49;white-space:nowrap;max-width:100%}
 .mp-line>span{display:block;white-space:nowrap;flex:0 0 auto}
 
-.mp-bsm{display:block;text-align:center;line-height:1.49;font-size:1em;padding:.004em 0;white-space:nowrap}
+.mp-bsm{display:flex;justify-content:center;align-items:baseline;gap:.14em;line-height:1.49;font-size:1em;padding:.004em 0;white-space:nowrap}
+.mp-bsm>span{display:block;white-space:nowrap;flex:0 0 auto}
 .mp-bsm .vmark,.mp-bsm .mp-end{display:none!important}
 .mp-end{color:var(--gold);font-size:.92em}
 .vmark.rosette{width:1.42em;height:1.42em;vertical-align:-.30em;color:var(--green);margin:0 .04em}
@@ -477,7 +478,11 @@ async function renderWordsPage(d, wanted) {
       const b = document.createElement("div");
       b.className = "mp-line mp-bsm";
       b.style.fontFamily = "p" + wanted;
-      b.textContent = basmala || "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
+      (basmala || "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ").split(/\s+/).filter(Boolean).forEach(w => {
+        const sp = document.createElement("span");
+        sp.textContent = w;
+        b.append(sp);
+      });
       body.append(b);
     } else {
       const band = document.createElement("div");
