@@ -89,6 +89,8 @@ button{cursor:pointer}
 .pagefoot{text-align:center;font-family:Tajawal,sans-serif;color:var(--gold);font-size:.85rem;margin:14px 0 4px}
 #reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:12px;transition:background-color .45s ease,border-color .45s ease}
 #reader #back{margin-bottom:8px}
+.vmark{display:inline-block;width:1.55em;height:1.55em;margin:0 .14em;vertical-align:-.34em;color:var(--gold);overflow:visible}
+.vmark text{font-family:Tajawal,sans-serif;font-weight:700}
 .num{display:inline-flex;align-items:center;justify-content:center;min-width:1.55em;height:1.55em;margin:0 .18em;padding:0 .1em;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Tajawal,sans-serif;font-size:.62em;line-height:1;vertical-align:middle;background:transparent}
 .basmala{text-align:center}
 #player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:6px 10px 10px;transform:translateY(112%);transition:transform .28s ease,background-color .45s ease,border-color .45s ease;box-shadow:0 -8px 24px rgba(0,0,0,.14);z-index:50}
@@ -351,7 +353,7 @@ async function renderWordsPage(d, wanted) {
         const sp = document.createElement("span");
         if (w.char_type_name === "end") {
           sp.className = "mp-end";
-          sp.textContent = w.text_qpc_hafs || "";
+          sp.append(verseMarker(Number(w.vn).toLocaleString("ar-EG")));
           openFor(sp, w.key, w.vn);
         } else {
           sp.style.fontFamily = "p" + wanted;
@@ -391,6 +393,42 @@ async function renderWordsPage(d, wanted) {
   fitMushafPage();
   requestAnimationFrame(fitMushafPage);
   return true;
+}
+
+// علامة نهاية الآية: وردة عثمانية مرسومة بالـSVG، قابلة للتبديل من مكان واحد
+function verseMarker(label) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 40 40");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("vmark");
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("fill", "none");
+  g.setAttribute("stroke", "currentColor");
+  g.setAttribute("stroke-width", "1.6");
+  for (let i = 0; i < 8; i++) {
+    const petal = document.createElementNS(NS, "ellipse");
+    petal.setAttribute("cx", "20"); petal.setAttribute("cy", "8.5");
+    petal.setAttribute("rx", "3.1"); petal.setAttribute("ry", "6.4");
+    petal.setAttribute("transform", `rotate(${i * 45} 20 20)`);
+    g.append(petal);
+  }
+  const ring = document.createElementNS(NS, "circle");
+  ring.setAttribute("cx", "20"); ring.setAttribute("cy", "20"); ring.setAttribute("r", "8.4");
+  g.append(ring);
+  const dot = document.createElementNS(NS, "circle");
+  dot.setAttribute("cx", "20"); dot.setAttribute("cy", "20"); dot.setAttribute("r", "1.2");
+  dot.setAttribute("fill", "currentColor"); dot.setAttribute("stroke", "none");
+  g.append(dot);
+  const t = document.createElementNS(NS, "text");
+  t.setAttribute("x", "20"); t.setAttribute("y", "25.2");
+  t.setAttribute("text-anchor", "middle");
+  t.setAttribute("font-size", "13");
+  t.setAttribute("fill", "currentColor");
+  t.setAttribute("stroke", "none");
+  t.textContent = label;
+  svg.append(g, t);
+  return svg;
 }
 
 async function loadPage(focusKey) {
@@ -456,9 +494,7 @@ async function loadPage(focusKey) {
       wrap.className = "v";
       wrap.dataset.v = v.verse_number;
       wrap.dataset.k = v.verse_key;
-      const n = document.createElement("span");
-      n.className = "num";
-      n.textContent = Number(v.verse_number).toLocaleString("ar-EG");
+      const n = verseMarker(Number(v.verse_number).toLocaleString("ar-EG"));
       wrap.append(v.text_uthmani, n);
       if (s && isMarked(s.id, v.verse_number)) wrap.classList.add("marked");
       wrap.onclick = () => s && openSheet(wrap, s, v);
