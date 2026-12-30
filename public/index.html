@@ -171,6 +171,7 @@ footer .attr{opacity:.65}
 <footer>
 <p class="credit" dir="ltr">© <span id="year">2026</span> Mohamed Alaa · design and code</p>
 <p class="attr">النص والتلاوات من Quran Foundation</p>
+<p class="credit" id="appver">الإصدار ٧</p>
 </footer>
 </main>
 <div id="player" hidden>
@@ -1106,7 +1107,17 @@ $("install").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (sessionStorage.getItem("swReloaded") === "1") return;
+    sessionStorage.setItem("swReloaded", "1");
+    location.reload();
+  });
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+      reg.update().catch(() => {});
+    } catch {}
+  });
 }
 $("reciter").onchange = () => { stopVerse(); loadAudio(); };
 function setPlayerOpen(open, remember) {
