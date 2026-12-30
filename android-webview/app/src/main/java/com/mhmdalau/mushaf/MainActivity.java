@@ -27,7 +27,7 @@ import android.app.Activity;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_VERSION = "1.0.5";
+    private static final String APP_VERSION = "1.0.6";
     private static final String START_URL = "https://quran-app-mido-443e.vercel.app/?appv=" + APP_VERSION;
     private static final String HOST = "quran-app-mido-443e.vercel.app";
 
@@ -79,6 +79,10 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 hideSplash();
+                // علامة النسخة بتتكتب من التطبيق نفسه، مش محتاجة أي تحديث للموقع
+                view.evaluateJavascript(
+                    "(function(){try{var e=document.getElementById('appver');" +
+                    "if(e)e.textContent='الإصدار " + APP_VERSION + " · تطبيق';}catch(x){}})()", null);
             }
         });
 
