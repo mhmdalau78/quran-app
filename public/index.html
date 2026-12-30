@@ -107,7 +107,11 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 #mushaf.mushaf-lines{text-align:initial;word-spacing:0}
 /* صفحة المصحف: ورقة كاملة زي المصحف المطبوع */
 body.mushaf-trial{background:var(--paper)}
-body.mushaf-trial main{padding:6px 10px 4px}
+body.mushaf-trial main{max-width:820px;padding:0}
+body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager{display:none}
+body.mushaf-trial #back{position:fixed;top:6px;inset-inline-start:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.55;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
+body.mushaf-trial #mushaf{min-height:calc(100vh - 96px)}
 #pagehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 4px}
 #pagehead span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-family:Tajawal,sans-serif;font-size:.7rem;color:var(--ink);opacity:.8;background:transparent;white-space:nowrap}
 #mushaf{color:var(--ink)}
