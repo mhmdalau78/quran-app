@@ -91,8 +91,9 @@ button{cursor:pointer}
 .pagefoot{text-align:center;font-family:Tajawal,sans-serif;color:var(--gold);font-size:.85rem;margin:14px 0 4px}
 #reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:12px;transition:background-color .45s ease,border-color .45s ease}
 #reader #back{margin-bottom:8px}
-.vmark{display:inline-block;width:1.12em;height:1.12em;margin:0 .16em;vertical-align:-.2em;color:var(--gold);overflow:visible}
-.vmark text{font-family:Tajawal,sans-serif;font-weight:700}
+.vmark{display:inline-flex;align-items:center;gap:.2em;margin:0 .32em;vertical-align:.1em;color:var(--gold);font-family:Tajawal,sans-serif;font-weight:700;font-size:.92em;line-height:1;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.vmark .vnum{font-size:1em;letter-spacing:.01em}
+.vmark .vdot{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:currentColor;flex:0 0 auto}
 .num{display:inline-flex;align-items:center;justify-content:center;min-width:1.55em;height:1.55em;margin:0 .18em;padding:0 .1em;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Tajawal,sans-serif;font-size:.62em;line-height:1;vertical-align:middle;background:transparent}
 .basmala{text-align:center}
 #player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:6px 10px 10px;transform:translateY(112%);transition:transform .28s ease,background-color .45s ease,border-color .45s ease;box-shadow:0 -8px 24px rgba(0,0,0,.14);z-index:50}
@@ -397,27 +398,17 @@ async function renderWordsPage(d, wanted) {
   return true;
 }
 
-// علامة نهاية الآية: وردة عثمانية مرسومة بالـSVG، قابلة للتبديل من مكان واحد
+// علامة نهاية الآية: الرقم وحده بالذهبي بين نقطتين، بدون إطار — مكوّن واحد قابل للتبديل
 function verseMarker(label) {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 40 40");
-  svg.setAttribute("aria-hidden", "true");
-  svg.classList.add("vmark");
-  const ring = document.createElementNS(NS, "circle");
-  ring.setAttribute("cx", "20"); ring.setAttribute("cy", "20"); ring.setAttribute("r", "17");
-  ring.setAttribute("fill", "none");
-  ring.setAttribute("stroke", "currentColor");
-  ring.setAttribute("stroke-width", "2.4");
-  const t = document.createElementNS(NS, "text");
-  t.setAttribute("x", "20"); t.setAttribute("y", "27.4");
-  t.setAttribute("text-anchor", "middle");
-  t.setAttribute("font-size", "21");
-  t.setAttribute("font-weight", "700");
-  t.setAttribute("fill", "currentColor");
-  t.textContent = label;
-  svg.append(ring, t);
-  return svg;
+  const wrap = document.createElement("span");
+  wrap.className = "vmark";
+  wrap.setAttribute("aria-hidden", "true");
+  const dot = () => { const d = document.createElement("i"); d.className = "vdot"; return d; };
+  const num = document.createElement("span");
+  num.className = "vnum";
+  num.textContent = label;
+  wrap.append(dot(), num, dot());
+  return wrap;
 }
 
 async function loadPage(focusKey) {
@@ -925,6 +916,18 @@ function syncThemeColor() {
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg));
 }
 
+// قراءة ألوان باليت معيّن بدون تطبيقه: نغيّر السمة لحظيًا ونرجّعها في نفس الدورة
+function palColors(i) {
+  const r = document.documentElement;
+  const prevPal = r.dataset.pal, prevTheme = r.dataset.theme;
+  r.dataset.pal = String(i);
+  const cs = getComputedStyle(r);
+  const out = { green: cs.getPropertyValue("--green").trim(), card: cs.getPropertyValue("--card").trim() };
+  if (prevPal === undefined) delete r.dataset.pal; else r.dataset.pal = prevPal;
+  if (prevTheme === undefined) delete r.dataset.theme; else r.dataset.theme = prevTheme;
+  return out;
+}
+
 let picker = null;
 const closePicker = () => { if (picker) { picker.remove(); picker = null; } };
 $("palBtn").onclick = () => {
@@ -935,10 +938,8 @@ $("palBtn").onclick = () => {
   for (let i = 0; i < PALETTES; i++) {
     const b = document.createElement("button");
     b.type = "button";
-    // اللون المعروض هو لون الباليت الحقيقي في الوضع الحالي
-    applyPal(i);
-    const green = getComputedStyle(document.documentElement).getPropertyValue("--green").trim();
-    const card = getComputedStyle(document.documentElement).getPropertyValue("--card").trim();
+    // اللون المعروض هو لون الباليت الحقيقي في الوضع الحالي، من غير ما نغيّر اللون المطبّق
+    const { green, card } = palColors(i);
     b.style.background = card;
     b.style.boxShadow = "inset 0 0 0 8px " + (green || "#0b4a3a");
     b.setAttribute("aria-label", "لون " + (i + 1));
