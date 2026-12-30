@@ -41,9 +41,12 @@ button{cursor:pointer}
 #marksList .row button{flex:1;text-align:right;background:none;border:0;padding:0;color:var(--ink);font-weight:400}
 #marksList .row small{display:block;color:var(--gold);font-size:.8rem;margin-top:2px}
 #marksList .del{flex:0 0 auto;color:var(--gold);font-size:1.1rem;padding:0 4px}
-.v .mark{background:none;border:0;padding:0 4px;margin:0;font-size:.85rem;line-height:1;color:var(--ink);opacity:.22;vertical-align:middle;transition:opacity .2s,color .2s}
-.v .mark:hover,.v .mark:focus-visible{opacity:.65}
-.v .mark.on{opacity:1;color:var(--gold)}
+.v{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px}
+.v:active{background:rgba(168,123,30,.10);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.v.marked{box-shadow:inset 0 -2px 0 var(--gold)}
+.sheet{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:170px;font-family:Tajawal,sans-serif}
+.sheet button{background:none;border:0;padding:11px 14px;text-align:right;color:var(--ink);font-family:Tajawal,sans-serif;font-size:.95rem;border-radius:8px}
+.sheet button:hover,.sheet button:focus-visible{background:var(--line)}
 .v.hl{background:rgba(168,123,30,.14);background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:8px;transition:background-color .6s ease}
 #verses{font-family:"Amiri Quran",serif;font-size:1.8rem;line-height:2.6;text-align:justify;word-spacing:.04em}
 #reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:12px;transition:background-color .45s ease,border-color .45s ease}
@@ -159,23 +162,9 @@ async function loadVerses() {
       const n = document.createElement("span");
       n.className = "num";
       n.textContent = ` ﴿${v.verse_number.toLocaleString("ar-EG")}﴾ `;
-      const m = document.createElement("button");
-      m.type = "button";
-      m.className = "mark" + (isMarked(c.id, v.verse_number) ? " on" : "");
-      m.title = "علامة مرجعية";
-      m.setAttribute("aria-label", "علامة مرجعية على الآية " + v.verse_number);
-      m.textContent = "☆";
-      m.onclick = () => {
-        toggleMark(c.id, v.verse_number, c.name_arabic, v.text_uthmani);
-        m.classList.toggle("on", isMarked(c.id, v.verse_number));
-      };
-      const t = document.createElement("button");
-      t.type = "button";
-      t.className = "tf";
-      t.textContent = "تفسير";
-      t.setAttribute("aria-label", "تفسير الآية " + v.verse_number);
-      t.onclick = () => showTafsir(wrap, c.id, v.verse_number, t);
-      wrap.append(v.text_uthmani, n, m, t);
+      wrap.append(v.text_uthmani, n);
+      if (isMarked(c.id, v.verse_number)) wrap.classList.add("marked");
+      wrap.onclick = () => openSheet(wrap, c, v);
       $("verses").append(wrap);
     }
     page = d.pagination.next_page;
@@ -206,13 +195,57 @@ function toggleMark(s, v, name, text) {
   drawMarks();
 }
 
-function refreshMarks() {
-  document.querySelectorAll("#verses .v").forEach(el => {
-    const on = !!current && isMarked(current.id, Number(el.dataset.v));
-    const b = el.querySelector(".mark");
-    if (b) b.classList.toggle("on", on);
-  });
+// قايمة صغيرة بتفتح مكان الآية اللي بتدوس عليها
+let sheet = null;
+function closeSheet() {
+  if (sheet) { sheet.remove(); sheet = null; }
 }
+function openSheet(wrap, c, v) {
+  if (String(window.getSelection && window.getSelection().toString()).trim()) return;
+  const already = sheet && sheet.dataset.v === String(v.verse_number) && sheet.dataset.s === String(c.id);
+  closeSheet();
+  if (already) return;
+  const r = wrap.getBoundingClientRect();
+  const box = document.createElement("div");
+  box.className = "sheet";
+  box.dataset.v = String(v.verse_number);
+  box.dataset.s = String(c.id);
+  box.setAttribute("role", "menu");
+
+  const tf = document.createElement("button");
+  tf.type = "button"; tf.setAttribute("role", "menuitem"); tf.textContent = "تفسير";
+  tf.onclick = () => { closeSheet(); showTafsir(wrap, c.id, v.verse_number); };
+
+  const mk = document.createElement("button");
+  mk.type = "button"; mk.setAttribute("role", "menuitem");
+  const label = () => mk.textContent = isMarked(c.id, v.verse_number) ? "إزالة العلامة" : "علامة مرجعية";
+  label();
+  mk.onclick = () => {
+    toggleMark(c.id, v.verse_number, c.name_arabic, v.text_uthmani);
+    wrap.classList.toggle("marked", isMarked(c.id, v.verse_number));
+    label();
+  };
+
+  const cl = document.createElement("button");
+  cl.type = "button"; cl.setAttribute("role", "menuitem"); cl.textContent = "إغلاق";
+  cl.onclick = closeSheet;
+
+  box.append(tf, mk, cl);
+  document.body.append(box);
+  // نثبته تحت الآية وجوّه الشاشة
+  const bw = box.offsetWidth, bh = box.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), innerWidth - bw - 8);
+  let top = r.bottom + 6;
+  if (top + bh > innerHeight - 90) top = Math.max(8, r.top - bh - 6);
+  box.style.left = left + "px";
+  box.style.top = top + "px";
+  sheet = box;
+}
+document.addEventListener("click", e => {
+  if (sheet && !sheet.contains(e.target) && !(e.target.closest && e.target.closest(".v"))) closeSheet();
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+window.addEventListener("scroll", () => closeSheet(), { passive: true });
 
 function drawMarks() {
   const btn = $("marksBtn"), box = $("marksList");
@@ -232,7 +265,11 @@ function drawMarks() {
     del.className = "del";
     del.textContent = "✕";
     del.setAttribute("aria-label", "حذف العلامة");
-    del.onclick = () => { marks = marks.filter(x => !(x.s === m.s && x.v === m.v)); saveMarks(); drawMarks(); refreshMarks(); };
+    del.onclick = () => {
+      marks = marks.filter(x => !(x.s === m.s && x.v === m.v));
+      saveMarks(); drawMarks();
+      document.querySelectorAll("#verses .v").forEach(el => el.classList.toggle("marked", !!current && isMarked(current.id, Number(el.dataset.v))));
+    };
     row.append(go, del);
     box.append(row);
   }
