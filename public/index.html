@@ -230,6 +230,7 @@ $("year").textContent = new Date().getFullYear();
 let chapters = [], current = null, page = 1, basmala = "";
 // صفحة المصحف (خط QCF) لسه تجربة: بتتفتح بالرابط ?mushaf=1 أو من لينك المعاينة
 const CLASSIC_VIEW = new URLSearchParams(location.search).get("classic") === "1";
+const APP_BUILD = new URLSearchParams(location.search).get("appv");
 const TRIAL_MUSHAF = !CLASSIC_VIEW;
 window.USE_WORD_PAGE = TRIAL_MUSHAF;
 const TOTAL_PAGES = 604;
@@ -329,6 +330,7 @@ async function openPage(p, focusKey) {
   closeSheet();
   $("pager").hidden = true;
   scrollTo(0, 0);
+  try { history.replaceState(null, "", "#p" + page); } catch {}
   await loadPage(focusKey);
 }
 
@@ -1495,6 +1497,7 @@ if ("serviceWorker" in navigator) {
 }
 $("reciter").onchange = () => { stopVerse(); loadAudio(); };
 $("trialLink").hidden = true;
+if (APP_BUILD) { const av = $("appver"); if (av) av.textContent = "الإصدار " + APP_BUILD + " · تطبيق"; }
 $("trialLink").onclick = () => {
   try { localStorage.setItem("mushafTrial", "1"); } catch {}
   location.href = "/?mushaf=1" + (page > 1 ? "&page=" + page : "");

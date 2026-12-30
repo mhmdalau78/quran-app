@@ -27,7 +27,8 @@ import android.app.Activity;
 
 public class MainActivity extends Activity {
 
-    private static final String START_URL = "https://quran-app-mido-443e.vercel.app/";
+    private static final String APP_VERSION = "1.0.5";
+    private static final String START_URL = "https://quran-app-mido-443e.vercel.app/?appv=" + APP_VERSION;
     private static final String HOST = "quran-app-mido-443e.vercel.app";
 
     private WebView web;
@@ -133,6 +134,17 @@ public class MainActivity extends Activity {
             }
         });
 
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    new android.window.OnBackInvokedCallback() {
+                        @Override
+                        public void onBackInvoked() {
+                            handleBack();
+                        }
+                    });
+        }
+
         getWindow().setStatusBarColor(Color.parseColor("#0B1C16"));
         getWindow().setNavigationBarColor(Color.parseColor("#0B1C16"));
         getWindow().getDecorView().setSystemUiVisibility(0); // أيقونات فاتحة على الخلفية الغامقة
@@ -194,31 +206,60 @@ public class MainActivity extends Activity {
         "return 'exit';" +
         "}catch(e){return 'exit';}})()";
 
+    private void goHomeRoute() {
+        if (web == null) { finish(); return; }
+        web.loadUrl(START_URL);
+    }
+
+    private boolean inSurahRoute() {
+        String u = web == null ? null : web.getUrl();
+        if (u == null) return false;
+        int h = u.indexOf('#');
+        if (h < 0) return false;
+        String frag = u.substring(h + 1);
+        return frag.startsWith("p") || frag.startsWith("/p") || frag.startsWith("/page");
+    }
+
+    private void handleBack() {
+        if (web == null) { finish(); return; }
+        // القرار من الرابط نفسه الأول: أي حاجة غير قائمة السور معناها إننا جوه سورة
+        if (inSurahRoute()) { goHomeRoute(); return; }
+        if (backPending) return;
+        backPending = true;
+        final boolean[] answered = {false};
+        try {
+            web.evaluateJavascript(BACK_SCRIPT, new android.webkit.ValueCallback<String>() {
+                @Override
+                public void onReceiveValue(String value) {
+                    answered[0] = true;
+                    backPending = false;
+                    boolean handled = value != null && value.contains("handled");
+                    if (handled) return;
+                    if (web != null && web.canGoBack()) { web.goBack(); return; }
+                    if (web != null && !START_URL.equals(web.getUrl())) { goHomeRoute(); return; }
+                    finish();
+                }
+            });
+        } catch (Exception e) {
+            backPending = false;
+            goHomeRoute();
+            return;
+        }
+        // لو الصفحة ما ردّتش بسرعة، نروح لقائمة السور بدل ما نقفل التطبيق
+        web.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!answered[0]) {
+                    backPending = false;
+                    goHomeRoute();
+                }
+            }
+        }, 600);
+    }
+
     @Override
     public void onBackPressed() {
-        if (web == null) {
-            super.onBackPressed();
-            return;
-        }
-        if (backPending) {
-            return;
-        }
-        backPending = true;
-        web.evaluateJavascript(BACK_SCRIPT, new android.webkit.ValueCallback<String>() {
-            @Override
-            public void onReceiveValue(String value) {
-                backPending = false;
-                boolean handled = value != null && value.contains("handled");
-                if (handled) {
-                    return;
-                }
-                if (web != null && web.canGoBack()) {
-                    web.goBack();
-                    return;
-                }
-                finish();
-            }
-        });
+        handleBack();
     }
 
     @Override
