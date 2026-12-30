@@ -77,7 +77,9 @@ button{cursor:pointer}
 .top #palBtn{position:absolute;right:0;top:0;font-size:.8rem;padding:8px 12px;color:var(--green);border-color:var(--line)}
 .picker{position:fixed;z-index:70;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);display:flex;flex-wrap:wrap;gap:8px;width:196px;font-family:Tajawal,sans-serif}
 .picker button{border-radius:10px;padding:0;width:34px;height:34px;border:2px solid var(--line)}
-.picker button.on{border-color:var(--ink)}
+.picker button{position:relative}
+.picker button.on{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:2px}
+.picker button.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:1rem;font-weight:700}
 .picker .auto{width:100%;height:auto;padding:9px;font-size:.85rem;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px}
 #mushaf{font-family:"Amiri Quran Local","Amiri Quran","KFGQPC HAFS",serif;font-size:1.55rem;line-height:2.35;text-align:justify;word-spacing:.06em;text-align-last:center}
 .pagehead{display:flex;justify-content:space-between;align-items:center;font-family:Tajawal,sans-serif;font-size:.78rem;color:var(--green);border-bottom:1px solid var(--line);padding:6px 2px;margin-bottom:10px}
@@ -210,7 +212,7 @@ const PALETTES = 8;
 const ACCENTS = ["#0f6b57", "#7a5a1f", "#8a4a5a", "#3f5a86", "#4e6b3c", "#9a4b2a", "#1f6b74", "#6a4a86"];
 let chosen = null;
 try { const v = localStorage.getItem("pal"); chosen = v === null ? null : Number(v); } catch { chosen = null; }
-const applyPal = n => document.documentElement.dataset.pal = String(n);
+const applyPal = n => { document.documentElement.dataset.pal = String(n); if (typeof syncThemeColor === "function") syncThemeColor(); };
 const palette = id => applyPal(chosen === null ? (Number(id) || 0) % PALETTES : chosen);
 
 // الأجزاء الثلاثون وبداية كل جزء
@@ -923,30 +925,47 @@ const paintTheme = () => {
 themeBtn.onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
+  if (typeof syncThemeColor === "function") syncThemeColor();
   try { localStorage.setItem("theme", next); } catch {}
   paintTheme();
 
 // اختيار اللون: لو اختار لون بيفضل ثابت، ولو اختار تلقائي بيرجع يتغير مع كل سورة
+// خلي شريط حالة الأندرويد ياخد نفس لون الباليت الحالي
+function syncThemeColor() {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if (!bg) return;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg));
+}
+
 let picker = null;
 const closePicker = () => { if (picker) { picker.remove(); picker = null; } };
 $("palBtn").onclick = () => {
   if (picker) return closePicker();
   const box = document.createElement("div");
   box.className = "picker";
+  const currentPal = document.documentElement.dataset.pal || "0";
   for (let i = 0; i < PALETTES; i++) {
     const b = document.createElement("button");
     b.type = "button";
-    b.style.background = ACCENTS[i];
+    // اللون المعروض هو لون الباليت الحقيقي في الوضع الحالي
+    applyPal(i);
+    const green = getComputedStyle(document.documentElement).getPropertyValue("--green").trim();
+    const card = getComputedStyle(document.documentElement).getPropertyValue("--card").trim();
+    b.style.background = card;
+    b.style.boxShadow = "inset 0 0 0 8px " + (green || "#0b4a3a");
     b.setAttribute("aria-label", "لون " + (i + 1));
+    b.setAttribute("aria-pressed", String(chosen === i));
     if (chosen === i) b.classList.add("on");
     b.onclick = () => {
       chosen = i;
       try { localStorage.setItem("pal", String(i)); } catch {}
       applyPal(i);
+      syncThemeColor();
       closePicker();
     };
     box.append(b);
   }
+  applyPal(currentPal);
   const auto = document.createElement("button");
   auto.type = "button";
   auto.className = "auto";
