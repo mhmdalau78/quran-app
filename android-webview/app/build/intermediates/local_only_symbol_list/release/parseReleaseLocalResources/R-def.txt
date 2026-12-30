@@ -1,0 +1,7 @@
+R_DEF: Internal format may change without notice
+local
+color splash_bg
+mipmap ic_launcher
+mipmap ic_maskable
+string app_name
+style AppTheme

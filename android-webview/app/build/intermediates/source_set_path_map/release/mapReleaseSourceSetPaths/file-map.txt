@@ -1,0 +1,7 @@
+com.mhmdalau.mushaf.app-pngs-0 /workspace/quran-app/android-webview/app/build/generated/res/pngs/release
+com.mhmdalau.mushaf.app-resValues-1 /workspace/quran-app/android-webview/app/build/generated/res/resValues/release
+com.mhmdalau.mushaf.app-packageReleaseResources-2 /workspace/quran-app/android-webview/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
+com.mhmdalau.mushaf.app-packageReleaseResources-3 /workspace/quran-app/android-webview/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
+com.mhmdalau.mushaf.app-release-4 /workspace/quran-app/android-webview/app/build/intermediates/merged_res/release/mergeReleaseResources
+com.mhmdalau.mushaf.app-main-5 /workspace/quran-app/android-webview/app/src/main/res
+com.mhmdalau.mushaf.app-release-6 /workspace/quran-app/android-webview/app/src/release/res

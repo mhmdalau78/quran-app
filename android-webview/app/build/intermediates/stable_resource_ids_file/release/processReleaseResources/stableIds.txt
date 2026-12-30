@@ -1,0 +1,5 @@
+com.mhmdalau.mushaf:style/AppTheme = 0x7f040000
+com.mhmdalau.mushaf:string/app_name = 0x7f030000
+com.mhmdalau.mushaf:mipmap/ic_launcher = 0x7f020000
+com.mhmdalau.mushaf:mipmap/ic_maskable = 0x7f020001
+com.mhmdalau.mushaf:color/splash_bg = 0x7f010000

@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.mhmdalau.mushaf'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.mhmdalau.mushaf'
+        minSdk 24
+        targetSdk 36
+        versionCode 6
+        versionName '1.0.3'
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
