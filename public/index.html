@@ -36,7 +36,10 @@ button{cursor:pointer}
 #player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px;transition:background-color .45s ease,border-color .45s ease}
 #player select,#player audio{width:100%}
 [hidden]{display:none!important}
-footer{text-align:center;font-size:.8rem;margin-top:24px;opacity:.7}
+footer{text-align:center;font-size:.8rem;margin-top:24px;opacity:.85}
+footer p{margin:2px 0}
+footer .credit{color:var(--green);font-weight:700;opacity:.9}
+footer .attr{opacity:.65}
 </style>
 </head>
 <body>
@@ -54,7 +57,10 @@ footer{text-align:center;font-size:.8rem;margin-top:24px;opacity:.7}
 <div id="verses" translate="no"></div>
 <button id="more" hidden>آيات أكتر</button>
 </section>
-<footer>النص والتلاوات من Quran Foundation</footer>
+<footer>
+<p class="credit">© <span id="year">2026</span> · تصميم وتطوير: محمد علاء — حقوق التصميم والكود</p>
+<p class="attr">النص والتلاوات من Quran Foundation</p>
+</footer>
 </main>
 <div id="player" hidden>
 <select id="reciter" aria-label="القارئ"></select>
@@ -62,6 +68,7 @@ footer{text-align:center;font-size:.8rem;margin-top:24px;opacity:.7}
 </div>
 <script>
 const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
 let chapters = [], current = null, page = 1, basmala = "";
 
 async function api(q) {
