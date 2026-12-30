@@ -108,12 +108,12 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 #mushaf.mushaf-lines{text-align:initial;word-spacing:0}
 /* صفحة المصحف: ورقة كاملة زي المصحف المطبوع */
 body.mushaf-trial{background:var(--paper);overflow-x:hidden}
-body.mushaf-trial main{max-width:none;padding:calc(34px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
+body.mushaf-trial main{max-width:none;padding:calc(24px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
 body.mushaf-trial #reader{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:0}
 body.mushaf-trial header.top,body.mushaf-trial footer,body.mushaf-trial #pager,body.mushaf-trial #pfoot,body.mushaf-trial #pcount,body.mushaf-trial #pagehead,body.mushaf-trial #trialLink{display:none!important}
-body.mushaf-trial #back{position:fixed;top:6px;inset-inline-start:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
-body.mushaf-trial #theme{position:fixed;top:6px;inset-inline-end:8px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.5;font-size:.72rem;padding:3px 10px;border-radius:999px;z-index:60}
-body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:transparent;box-shadow:none;font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.082em .035em .072em;box-sizing:border-box;position:relative}
+body.mushaf-trial #back{position:fixed;top:2px;inset-inline-start:6px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.45;font-size:.64rem;padding:1px 8px;line-height:1.5;border-radius:999px;z-index:60}
+body.mushaf-trial #theme{position:fixed;top:2px;inset-inline-end:6px;background:transparent;border:1px solid var(--line);color:var(--ink);opacity:.45;font-size:.64rem;padding:1px 8px;line-height:1.5;border-radius:999px;z-index:60}
+body.mushaf-trial #mushaf{overflow:hidden;visibility:hidden;--sw:360px;--pill:rgba(0,0,0,.05);width:var(--sw);aspect-ratio:720/1538;margin:0 auto;background:transparent;box-shadow:none;font-size:var(--sw);font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--ink);display:flex;flex-direction:column;padding:.012em .035em .010em;box-sizing:border-box;position:relative}
 :root[data-theme="dark"] body.mushaf-trial #mushaf{--pill:rgba(255,255,255,.07);box-shadow:none}
 
 
@@ -358,7 +358,7 @@ function fitMushafPage() {
   const pcs = getComputedStyle(probe);
   const safeT = parseFloat(pcs.paddingTop) || 0, safeB = parseFloat(pcs.paddingBottom) || 0;
   const ratio = 1538 / 720;
-  const h = Math.min(vh - 34 - safeT - safeB, vw * ratio), w = vw;
+  const h = Math.min(vh - 24 - safeT - safeB, vw * ratio), w = vw;
   box.style.setProperty("--sw", w.toFixed(2) + "px");
   box.style.fontSize = w.toFixed(2) + "px";
   box.style.height = h.toFixed(2) + "px";
@@ -534,7 +534,8 @@ async function renderWordsPage(d, wanted) {
   box.append(foot);
 
   fitMushafPage();
-  requestAnimationFrame(fitMushafPage);
+  box.style.visibility = "visible";
+  requestAnimationFrame(() => { fitMushafPage(); box.style.visibility = "visible"; });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMushafPage);
   setTimeout(fitMushafPage, 400);
   return true;
