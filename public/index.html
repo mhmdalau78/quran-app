@@ -89,6 +89,14 @@ body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bott
 #fab::after{content:"♪"}
 #fab.playing{border-color:var(--green)}
 #resume{display:block;width:100%;margin-bottom:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:Tajawal,sans-serif;font-size:.95rem;cursor:pointer}
+#mushaf.mushaf-lines{text-align:initial;word-spacing:0}
+.mp-line{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;line-height:1.55}
+.mp-line>span{display:inline-block}
+.mp-end{font-family:"uthmanic","KFGQPC HAFS",serif;color:var(--gold)}
+.mp-bsm{justify-content:center;font-family:"uthmanic","KFGQPC HAFS",serif}
+.mp-band{display:flex;align-items:center;justify-content:center;gap:8px;font-family:Tajawal,sans-serif;color:var(--green);font-size:.8em}
+.mp-band::before,.mp-band::after{content:"";flex:1;height:8px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);border-radius:6px;opacity:.7}
+.mp-band span{border:1px solid var(--gold);border-radius:9px;padding:1px 12px;background:var(--card);font-size:.95em}
 #mushaf.slide-next{animation:slideNext .22s ease}
 #mushaf.slide-prev{animation:slidePrev .22s ease}
 @keyframes slideNext{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
@@ -222,17 +230,155 @@ async function openPage(p, focusKey) {
   await loadPage(focusKey);
 }
 
+// ===== صفحة مصحف حقيقية: خطوط QCF V2 وكلمات بسطرها =====
+const QF_FONTS = "https://verses.quran.foundation/fonts/quran";
+const fontJobs = new Map();
+function loadFont(name, url) {
+  if (!fontJobs.has(name)) {
+    const job = new FontFace(name, `url(${url})`).load()
+      .then(f => { document.fonts.add(f); })
+      .catch(e => { fontJobs.delete(name); throw e; });
+    fontJobs.set(name, job);
+  }
+  return fontJobs.get(name);
+}
+
+function fitMushafPage() {
+  const box = $("mushaf");
+  if (!box || !box.classList.contains("mushaf-lines")) return;
+  const rows = [...box.querySelectorAll(".mp-line")];
+  if (!rows.length) return;
+  box.style.fontSize = "20px";
+  const widest = Math.max(...rows.map(r => [...r.children].reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)));
+  const byWidth = widest > 0 ? 20 * box.clientWidth / widest * 0.99 : 20;
+  const avail = Math.max(240, window.innerHeight * 0.58);
+  const byHeight = avail / (rows.length * 1.55);
+  box.style.fontSize = Math.max(9, Math.min(byWidth, byHeight)).toFixed(2) + "px";
+}
+addEventListener("resize", fitMushafPage);
+addEventListener("orientationchange", () => setTimeout(fitMushafPage, 250));
+
+async function renderWordsPage(d, wanted) {
+  const verses = d.verses || [];
+  if (!verses.length) return false;
+  if (!verses[0].words || verses[0].words[0].line_number === undefined) return false;
+
+  await Promise.all([
+    loadFont("p" + wanted, QF_FONTS + "/hafs/v2/woff2/p" + wanted + ".woff2"),
+    loadFont("uthmanic", QF_FONTS + "/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2"),
+    loadFont("surahnames", QF_FONTS + "/surah-names/v1/sura_names.woff2"),
+  ]);
+
+  const lines = new Map(), texts = new Map();
+  for (const v of verses) {
+    texts.set(v.verse_key, v.text_uthmani || "");
+    for (const w of (v.words || [])) {
+      if (!lines.has(w.line_number)) lines.set(w.line_number, []);
+      lines.get(w.line_number).push(Object.assign({}, w, { vn: v.verse_number, key: v.verse_key }));
+    }
+  }
+
+  const total = wanted <= 2 ? 8 : 15;
+  const box = $("mushaf");
+  box.replaceChildren();
+  box.classList.add("mushaf-lines");
+  box.style.fontSize = "";
+
+  const openFor = (el, key, vn) => {
+    const sc = surahOf(key);
+    if (!sc) return;
+    el.onclick = () => openSheet(el, sc, { verse_number: vn, verse_key: key, text_uthmani: texts.get(key) || "" });
+  };
+
+  for (let n = 1; n <= total; n++) {
+    if (lines.has(n)) {
+      const row = document.createElement("div");
+      row.className = "mp-line";
+      for (const w of lines.get(n)) {
+        const sp = document.createElement("span");
+        if (w.char_type_name === "end") {
+          sp.className = "mp-end";
+          sp.textContent = w.text_qpc_hafs || "";
+          openFor(sp, w.key, w.vn);
+        } else {
+          sp.style.fontFamily = "p" + wanted;
+          sp.textContent = w.code_v2 || "";
+        }
+        row.append(sp);
+      }
+      box.append(row);
+      continue;
+    }
+    let next = n + 1;
+    while (next <= total && !lines.has(next)) next++;
+    const firstOf = k => (lines.get(k) || [])[0];
+    let id;
+    if (next <= total) id = Number(firstOf(next).key.split(":")[0]);
+    else {
+      const all = [...lines.values()];
+      const lastKey = all[all.length - 1].slice(-1)[0].key;
+      id = Number(lastKey.split(":")[0]) + 1;
+    }
+    const ch = chapters.find(c => c.id === id);
+    const bismillahPre = ch ? ch.bismillah_pre !== false : true;
+    if (next === n + 1 && next <= total && bismillahPre) {
+      const b = document.createElement("div");
+      b.className = "mp-line mp-bsm";
+      b.textContent = basmala || "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
+      box.append(b);
+    } else {
+      const band = document.createElement("div");
+      band.className = "mp-line mp-band";
+      const sp = document.createElement("span");
+      sp.textContent = ch ? "سُورَةُ " + ch.name_arabic : "";
+      band.append(sp);
+      box.append(band);
+    }
+  }
+  fitMushafPage();
+  requestAnimationFrame(fitMushafPage);
+  return true;
+}
+
 async function loadPage(focusKey) {
   const wanted = page;
   $("prev").disabled = $("next").disabled = true;
   try {
-    const d = await api(`type=page&id=${wanted}`);
-    if (wanted !== page) return;
-    const verses = d.verses || [];
     const box = $("mushaf");
-    box.replaceChildren();
+    let verses = [];
+    let usedWords = false;
+    try {
+      const wd = await api(`type=pagewords&id=${wanted}`);
+      if (wanted !== page) return;
+      usedWords = await renderWordsPage(wd, wanted);
+      verses = wd.verses || [];
+    } catch (e) { usedWords = false; }
+    if (!usedWords) {
+      const d = await api(`type=page&id=${wanted}`);
+      if (wanted !== page) return;
+      verses = d.verses || [];
+      box.classList.remove("mushaf-lines");
+      box.style.fontSize = "";
+    }
     closeSheet();
+    if (usedWords) {
+      const firstW = verses[0] || {};
+      current = surahOf(firstW.verse_key) || current;
+      if (current) palette(current.id);
+      $("name").textContent = current ? "سورة " + current.name_arabic : "";
+      $("meta").textContent = firstW.juz_number
+        ? `الجزء ${Number(firstW.juz_number).toLocaleString("ar-EG")} · الحزب ${Number(firstW.hizb_number || 0).toLocaleString("ar-EG")}`
+        : "";
+      $("pfoot").textContent = page.toLocaleString("ar-EG");
+      $("pcount").textContent = `صفحة ${page.toLocaleString("ar-EG")} من ${TOTAL_PAGES.toLocaleString("ar-EG")}`;
+      $("pager").hidden = false;
+      $("prev").disabled = page <= 1;
+      $("next").disabled = page >= TOTAL_PAGES;
+      loadAudio();
+      return;
+    }
     let shown = null;
+    box.replaceChildren();
     for (const v of verses) {
       const s = surahOf(v.verse_key);
       if (s && v.verse_number === 1) {
