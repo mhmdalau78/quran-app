@@ -36,9 +36,10 @@
 :root[data-theme="dark"][data-pal="7"]{--bg:#14101a;--bg2:#0e0b13;--card:#1c1723;--ink:#f0eaf4;--green:#c0a3d8;--gold:#e0c07a;--line:#2c2437}
 *{box-sizing:border-box}
 html{min-height:100%}
-body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:86px;transition:background-color .45s ease,color .45s ease,padding-bottom .28s ease}
+body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px));transition:background-color .45s ease,color .45s ease,padding-bottom .28s ease}
 main{max-width:700px;margin:auto;padding:16px}
 h1,h2{color:var(--green);text-align:center;transition:color .45s ease}
+h1{font-size:2rem;margin-block:8px;line-height:1.25}
 input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;transition:background-color .45s ease,color .45s ease,border-color .45s ease}
 input{width:100%}
 button{cursor:pointer}
@@ -81,12 +82,13 @@ button{cursor:pointer}
 .basmala{text-align:center}
 #player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:6px 10px 10px;transform:translateY(112%);transition:transform .28s ease,background-color .45s ease,border-color .45s ease;box-shadow:0 -8px 24px rgba(0,0,0,.14);z-index:50}
 #player.open{transform:translateY(0)}
-body.player-open{padding-bottom:min(46vh,330px)}
+body.player-open{padding-bottom:calc(min(46vh, 330px) + env(safe-area-inset-bottom, 0px))}
 #pHandle{display:block;width:100%;background:none;border:0;padding:2px 0 6px;color:var(--green);font-size:1.05rem;line-height:1;cursor:pointer}
 #pHandle::before{content:"▾"}
-#fab{position:fixed;bottom:18px;inset-inline-start:16px;width:54px;height:54px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--green);font-size:1.35rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:55;cursor:pointer}
+#fab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom, 0px));inset-inline-start:16px;width:52px;height:52px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--green);font-size:1.35rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:55;cursor:pointer}
 #fab::after{content:"♪"}
 #fab.playing{border-color:var(--green)}
+#resume{display:block;width:100%;margin-bottom:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:Tajawal,sans-serif;font-size:.95rem;cursor:pointer}
 #mushaf.slide-next{animation:slideNext .22s ease}
 #mushaf.slide-prev{animation:slidePrev .22s ease}
 @keyframes slideNext{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
@@ -191,7 +193,9 @@ function drawList() {
     .filter(c => !q || c.name_arabic.includes(q) || String(c.id) === q)
     .map(c => {
       const b = document.createElement("button");
-      b.innerHTML = `<span>${c.id}. ${c.name_arabic}</span><small>${c.verses_count} آية</small>`;
+      const arNum = n => Number(n).toLocaleString("ar-EG");
+      const ayatWord = n => { const r = Number(n) % 100; return (r >= 3 && r <= 10) ? "آيات" : "آية"; };
+      b.innerHTML = `<span>${arNum(c.id)}. ${c.name_arabic}</span><small>${arNum(c.verses_count)} ${ayatWord(c.verses_count)}</small>`;
       b.onclick = () => openSurah(c);
       return b;
     }));
