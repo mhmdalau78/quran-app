@@ -35,7 +35,7 @@
 *{box-sizing:border-box}
 html{min-height:100%}
 body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:110px;transition:background-color .45s ease,color .45s ease}
-main{max-width:700px;margin:auto;padding:16px}
+main{max-width:760px;margin:auto;padding:12px}
 h1,h2{color:var(--green);text-align:center;transition:color .45s ease}
 input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;transition:background-color .45s ease,color .45s ease,border-color .45s ease}
 input{width:100%}
@@ -65,17 +65,19 @@ button{cursor:pointer}
 .picker button{border-radius:10px;padding:0;width:34px;height:34px;border:2px solid var(--line)}
 .picker button.on{border-color:var(--ink)}
 .picker .auto{width:100%;height:auto;padding:9px;font-size:.85rem;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px}
-#mushaf{font-family:"Amiri Quran",serif;font-size:1.55rem;line-height:2.35;text-align:justify;word-spacing:.06em;text-align-last:center}
+#mushaf{font-family:"Amiri Quran",serif;font-size:1.95rem;line-height:2.05;text-align:justify;text-justify:inter-word;word-spacing:.02em;text-align-last:center;hyphens:none}
 .pagehead{display:flex;justify-content:space-between;align-items:center;font-family:Tajawal,sans-serif;font-size:.78rem;color:var(--green);border-bottom:1px solid var(--line);padding:6px 2px;margin-bottom:10px}
 .pagehead #name{font-weight:700}
-.band{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 10px;font-family:Tajawal,sans-serif;color:var(--green);font-weight:700;font-size:1rem;letter-spacing:.02em}
-.band::before,.band::after{content:"";flex:1;height:10px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);border-radius:6px;opacity:.7}
-.band span{border:1px solid var(--gold);border-radius:10px;padding:3px 16px;background:var(--card)}
-.basmala{text-align:center;font-size:1.35rem;margin:8px 0 14px;color:var(--ink)}
+.band{position:relative;display:flex;align-items:center;justify-content:center;margin:18px 0 12px;font-family:Tajawal,sans-serif;color:var(--green);font-weight:700;font-size:1.02rem;letter-spacing:.02em}
+.band::before,.band::after{content:"";flex:1;height:12px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);opacity:.8}
+.band::before{margin-left:10px;border-left:1px solid var(--gold);border-radius:8px 0 0 8px}
+.band::after{margin-right:10px;border-right:1px solid var(--gold);border-radius:0 8px 8px 0}
+.band span{padding:2px 18px;background:var(--card);border:1px solid var(--gold);border-radius:8px;white-space:nowrap}
+.basmala{text-align:center;font-size:1.75rem;line-height:1.9;margin:10px 0 16px;color:var(--ink)}
 .pagefoot{text-align:center;font-family:Tajawal,sans-serif;color:var(--gold);font-size:.85rem;margin:14px 0 4px}
-#reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:12px;transition:background-color .45s ease,border-color .45s ease}
+#reader{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 12px;margin-top:10px;transition:background-color .45s ease,border-color .45s ease}
 #reader #back{margin-bottom:8px}
-.num{display:inline-flex;align-items:center;justify-content:center;min-width:1.55em;height:1.55em;margin:0 .18em;padding:0 .1em;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Tajawal,sans-serif;font-size:.62em;line-height:1;vertical-align:middle;background:transparent}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;margin:0 .16em;padding:0 .12em;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Tajawal,sans-serif;font-size:.52em;line-height:1;vertical-align:baseline;transform:translateY(.08em);background:transparent;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--gold) inset}
 .basmala{text-align:center}
 #player{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px;transition:background-color .45s ease,border-color .45s ease}
 #player select,#player audio{width:100%}
@@ -476,7 +478,18 @@ $("install").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").then(reg => {
+      reg.update().catch(() => {});
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) location.reload();
+        });
+      });
+    }).catch(() => {});
+  });
 }
 $("reciter").onchange = loadAudio;
 $("back").onclick = () => { $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("home").hidden = false; };

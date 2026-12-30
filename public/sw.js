@@ -1,6 +1,6 @@
 // عامل الخدمة: بيخلي التطبيق يفتح ويقرأ من غير نت بعد أول زيارة
-const SHELL = "quran-shell-v1";
-const DATA = "quran-data-v1";
+const SHELL = "quran-shell-v2";
+const DATA = "quran-data-v2";
 const ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
