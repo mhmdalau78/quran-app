@@ -208,7 +208,7 @@ footer .attr{opacity:.65}
 <footer>
 <p class="credit" dir="ltr">© <span id="year">2026</span> Mohamed Alaa · design and code</p>
 <p class="attr">النص والتلاوات من Quran Foundation</p>
-<p class="credit" id="appver">الإصدار ٧</p>
+<p class="credit" id="appver">الإصدار ١.٠.٢ · بناء ٥</p>
 </footer>
 </main>
 <div id="player" hidden>
@@ -229,7 +229,8 @@ const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
 let chapters = [], current = null, page = 1, basmala = "";
 // صفحة المصحف (خط QCF) لسه تجربة: بتتفتح بالرابط ?mushaf=1 أو من لينك المعاينة
-const TRIAL_MUSHAF = new URLSearchParams(location.search).get("mushaf") === "1" || localStorage.getItem("mushafTrial") === "1";
+const CLASSIC_VIEW = new URLSearchParams(location.search).get("classic") === "1";
+const TRIAL_MUSHAF = !CLASSIC_VIEW;
 window.USE_WORD_PAGE = TRIAL_MUSHAF;
 const TOTAL_PAGES = 604;
 
@@ -1485,6 +1486,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 $("reciter").onchange = () => { stopVerse(); loadAudio(); };
+$("trialLink").hidden = true;
 $("trialLink").onclick = () => {
   try { localStorage.setItem("mushafTrial", "1"); } catch {}
   location.href = "/?mushaf=1" + (page > 1 ? "&page=" + page : "");
