@@ -347,12 +347,15 @@ async function loadPage(focusKey) {
     const box = $("mushaf");
     let verses = [];
     let usedWords = false;
-    try {
-      const wd = await api(`type=pagewords&id=${wanted}`);
-      if (wanted !== page) return;
-      usedWords = await renderWordsPage(wd, wanted);
-      verses = wd.verses || [];
-    } catch (e) { usedWords = false; }
+    // صفحة المصحف بخطوط QCF لسه تحت الضبط: مقفولة لحد ما تظبط، والقراءة شغالة بالنص العادي
+    if (window.USE_WORD_PAGE === true) {
+      try {
+        const wd = await api(`type=pagewords&id=${wanted}`);
+        if (wanted !== page) return;
+        usedWords = await renderWordsPage(wd, wanted);
+        verses = wd.verses || [];
+      } catch (e) { usedWords = false; }
+    }
     if (!usedWords) {
       const d = await api(`type=page&id=${wanted}`);
       if (wanted !== page) return;
