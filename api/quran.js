@@ -34,7 +34,7 @@ function buildPath({ type, id, page, chapter, key }) {
   if (type === "pagewords") {
     const p = Number(id);
     if (!(p >= 1 && p <= 604)) return null;
-    return `verses/by_page/${p}?words=true&mushaf=1&per_page=50&word_fields=code_v2,text_qpc_hafs,line_number,page_number&fields=juz_number,hizb_number,verse_key`;
+    return `verses/by_page/${p}?words=true&mushaf=1&per_page=50&word_fields=code_v1,code_v2,text_qpc_hafs,line_number,page_number&fields=juz_number,hizb_number,verse_key`;
   }
   // آية بمفتاحها، عشان نعرف رقم صفحتها
   if (type === "key") {
