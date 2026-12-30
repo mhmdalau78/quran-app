@@ -125,7 +125,7 @@ body.mushaf-trial #mushaf{overflow:hidden;--sw:360px;--pill:rgba(0,0,0,.05);widt
 .mp-line{display:flex;justify-content:space-between;align-items:baseline;font-size:1em;line-height:1.49;white-space:nowrap;max-width:100%}
 .mp-line>span{display:block;white-space:nowrap;flex:0 0 auto}
 
-.mp-bsm{display:flex;justify-content:center;align-items:baseline;gap:.14em;line-height:1.49;font-size:1em;padding:.004em 0;white-space:nowrap}
+.mp-bsm{display:flex;justify-content:center;align-items:baseline;gap:.05em;line-height:1.49;font-size:1em;padding:.004em 0;white-space:nowrap}
 .mp-bsm>span{display:block;white-space:nowrap;flex:0 0 auto}
 .mp-bsm .vmark,.mp-bsm .mp-end{display:none!important}
 .mp-end{color:var(--gold);font-size:.92em}
@@ -477,10 +477,11 @@ async function renderWordsPage(d, wanted) {
     if (next === n + 1 && next <= total && bismillahPre) {
       const b = document.createElement("div");
       b.className = "mp-line mp-bsm";
-      b.style.fontFamily = "p" + wanted;
-      (basmala || "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ").split(/\s+/).filter(Boolean).forEach(w => {
+      b.style.fontFamily = "p1";
+      loadFont("p1", QF_FONTS + "/hafs/v2/woff2/p1.woff2").catch(() => {});
+      ["\uFC41", "\uFC42", "\uFC43", "\uFC44"].forEach(c => {
         const sp = document.createElement("span");
-        sp.textContent = w;
+        sp.textContent = c;
         b.append(sp);
       });
       body.append(b);
