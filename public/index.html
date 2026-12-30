@@ -358,8 +358,9 @@ function fitMushafPage() {
   const pcs = getComputedStyle(probe);
   const safeT = parseFloat(pcs.paddingTop) || 0, safeB = parseFloat(pcs.paddingBottom) || 0;
   const ratio = 1538 / 720;
-  const topOffset = box.getBoundingClientRect().top || (48 + safeT);
-  const h = Math.min(vh - topOffset - safeB, vw * ratio), w = vw;
+  let topOffset = box.getBoundingClientRect().top;
+  if (!(topOffset >= 0) || topOffset > vh * 0.5) topOffset = 48 + safeT;
+  const h = Math.max(240, Math.min(vh - topOffset - safeB, vw * ratio)), w = vw;
   box.style.setProperty("--sw", w.toFixed(2) + "px");
   box.style.fontSize = w.toFixed(2) + "px";
   box.style.height = h.toFixed(2) + "px";
