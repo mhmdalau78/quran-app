@@ -23,14 +23,14 @@ async function getToken() {
 }
 
 // الطلبات المسموحة بس
-function buildPath({ type, id, page }) {
-  const n = Number(id), p = Number(page) || 1;
+function buildPath({ type, id, page, chapter }) {
+  const n = Number(id), p = Number(page) || 1, c = Number(chapter);
   const fields = "fields=text_uthmani";
   if (type === "chapters") return "chapters?language=ar";
   if (type === "reciters") return "resources/chapter_reciters?language=ar";
   if (type === "basmala") return `verses/by_key/1:1?${fields}`;
   if (type === "verses" && n >= 1 && n <= 114) return `verses/by_chapter/${n}?${fields}&per_page=50&page=${p}`;
-  if (type === "audio" && n >= 1) return `chapter_reciters/${n}/audio_files`;
+  if (type === "audio" && n >= 1 && c >= 1 && c <= 114) return `chapter_recitations/${n}/${c}`;
   return null;
 }
 
@@ -43,7 +43,10 @@ module.exports = async (req, res) => {
     });
     if (r.status === 401) cache = { token: null, until: 0 };
     if (r.ok) res.setHeader("Cache-Control", "s-maxage=3600");
-    res.status(r.status).json(await r.json());
+    let data = await r.json();
+    // الملف بيرجع ملف صوت واحد للسورة، والصفحة مستنية ليستة
+    if (req.query.type === "audio" && data && data.audio_file) data = { audio_files: [data.audio_file] };
+    res.status(r.status).json(data);
   } catch (e) {
     res.status(500).json({ error: "server" });
   }
