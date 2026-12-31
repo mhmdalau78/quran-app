@@ -3,5 +3,6 @@ local
 color splash_bg
 mipmap ic_launcher
 mipmap ic_maskable
+raw adhan
 string app_name
 style AppTheme

@@ -8,6 +8,10 @@
         "source": "/home/sandbox/.gradle/daemon/8.11.1/com.mhmdalau.mushaf.app-main-5:/mipmap-xxxhdpi/ic_launcher.png"
     },
     {
+        "merged": "com.mhmdalau.mushaf.app-release-4:/raw_adhan.mp3.flat",
+        "source": "com.mhmdalau.mushaf.app-main-5:/raw/adhan.mp3"
+    },
+    {
         "merged": "/home/sandbox/.gradle/daemon/8.11.1/com.mhmdalau.mushaf.app-release-4:/mipmap-hdpi_ic_launcher.png.flat",
         "source": "/home/sandbox/.gradle/daemon/8.11.1/com.mhmdalau.mushaf.app-main-5:/mipmap-hdpi/ic_launcher.png"
     },

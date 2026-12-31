@@ -19,6 +19,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -44,8 +45,8 @@ import java.net.URL;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_VERSION = "1.0.9";
-    private static final int BUILD_CODE = 12;
+    private static final String APP_VERSION = "1.2.0";
+    private static final int BUILD_CODE = 14;
     private static final String START_URL =
             "https://quran-app-mido-443e.vercel.app/?appv=" + APP_VERSION + "&b=" + BUILD_CODE;
     private static final String HOST = "quran-app-mido-443e.vercel.app";
@@ -89,6 +90,9 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
+        // جسر بين صفحة الإعدادات وبين أندرويد (إشعارات الصلاة)
+        web.addJavascriptInterface(new Bridge(), "MushafNative");
+
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -108,6 +112,9 @@ public class MainActivity extends Activity {
                 view.evaluateJavascript(
                     "(function(){try{var e=document.getElementById('appver');" +
                     "if(e)e.textContent='الإصدار " + APP_VERSION + " · تطبيق';}catch(x){}})()", null);
+                // لو الصفحة نفسها مافيهاش صفحة الإعدادات، بنحقنها من ملفات التطبيق
+                String inject = readAsset("settings_inject.js");
+                if (inject != null && inject.length() > 0) view.evaluateJavascript(inject, null);
             }
         });
 
@@ -457,4 +464,176 @@ public class MainActivity extends Activity {
         }
         super.onDestroy();
     }
+
+    private String readAsset(String name) {
+        try (java.io.InputStream in = getAssets().open(name)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return new String(out.toByteArray(), "UTF-8");
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    // ===== جسر إعدادات إشعارات الصلاة =====
+    public class Bridge {
+
+        @JavascriptInterface
+        public String settings() {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("enabled", Prefs.enabled(MainActivity.this));
+                o.put("adhan", Prefs.adhan(MainActivity.this));
+                o.put("city", Prefs.city(MainActivity.this));
+                o.put("method", Prefs.method(MainActivity.this));
+                org.json.JSONArray pr = new org.json.JSONArray();
+                for (int i = 0; i < Prefs.N; i++) pr.put(Prefs.prayerOn(MainActivity.this, i));
+                o.put("prayers", pr);
+                org.json.JSONArray names = new org.json.JSONArray();
+                for (int i = 0; i < Prefs.N; i++) names.put(Prefs.NAMES_AR[i]);
+                o.put("names", names);
+                org.json.JSONArray times = new org.json.JSONArray();
+                for (String t : PrayerScheduler.todayTimesText(MainActivity.this)) times.put(t);
+                o.put("times", times);
+                org.json.JSONArray cities = new org.json.JSONArray();
+                for (String[] c : Prefs.CITIES) {
+                    org.json.JSONObject co = new org.json.JSONObject();
+                    co.put("id", c[0]); co.put("name", c[1]);
+                    cities.put(co);
+                }
+                o.put("cities", cities);
+                org.json.JSONArray methods = new org.json.JSONArray();
+                for (String[] m : Prefs.METHODS) {
+                    org.json.JSONObject mo = new org.json.JSONObject();
+                    mo.put("id", m[0]); mo.put("name", m[1]);
+                    methods.put(mo);
+                }
+                o.put("methods", methods);
+                o.put("nextIndex", PrayerScheduler.nextIndex(MainActivity.this));
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public String status() {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                boolean notif = true;
+                if (Build.VERSION.SDK_INT >= 33) {
+                    notif = checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED;
+                }
+                o.put("notif", notif);
+                android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                o.put("exact", am != null && PrayerScheduler.canExact(am));
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+                o.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(getPackageName()));
+                o.put("playing", AdhanService.isPlaying());
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void save(String json) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                Prefs.setEnabled(MainActivity.this, o.optBoolean("enabled", false));
+                Prefs.setAdhan(MainActivity.this, o.optBoolean("adhan", true));
+                if (o.has("city")) Prefs.setCity(MainActivity.this, o.getString("city"));
+                if (o.has("method")) Prefs.setMethod(MainActivity.this, o.getString("method"));
+                org.json.JSONArray pr = o.optJSONArray("prayers");
+                if (pr != null) {
+                    for (int i = 0; i < Prefs.N && i < pr.length(); i++) {
+                        Prefs.setPrayerOn(MainActivity.this, i, pr.getBoolean(i));
+                    }
+                }
+                Prefs.applyMethod(MainActivity.this);
+                PrayerScheduler.reschedule(MainActivity.this);
+                runOnUiThread(() -> {
+                    try {
+                        web.evaluateJavascript("window.mushafSettingsChanged&&window.mushafSettingsChanged()", null);
+                    } catch (Exception ignored) { }
+                });
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void askNotifications() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 11);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openBattery() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                    i.setData(Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                } catch (Exception e) {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openExactAlarm() {
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                        i.setData(Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    }
+                } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void testAdhan() {
+            runOnUiThread(() -> {
+                try {
+                    Notifications.ensureChannels(MainActivity.this);
+                    Intent svc = new Intent(MainActivity.this, AdhanService.class);
+                    int idx = PrayerScheduler.nextIndex(MainActivity.this);
+                    svc.putExtra("index", idx < 0 ? 0 : idx);
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+                    else startService(svc);
+                } catch (Exception e) {
+                    AdhanService.playDirect(MainActivity.this);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopAdhan() {
+            runOnUiThread(() -> {
+                try {
+                    Intent svc = new Intent(MainActivity.this, AdhanService.class);
+                    svc.setAction(AdhanService.ACTION_STOP);
+                    startService(svc);
+                } catch (Exception ignored) { }
+            });
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        try {
+            web.evaluateJavascript("window.mushafSettingsChanged&&window.mushafSettingsChanged()", null);
+        } catch (Exception ignored) { }
+    }
+
 }

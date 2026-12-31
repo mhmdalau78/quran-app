@@ -178,12 +178,43 @@ footer .credit{color:var(--green);opacity:.8;font-size:.68rem;letter-spacing:.01
 .vs-acts button{flex:1 1 45%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px 8px;font-family:Tajawal,sans-serif;font-size:.92rem;cursor:pointer}
 .vs-acts button.g{background:var(--green);color:var(--card);border-color:transparent}
 footer .attr{opacity:.65}
+
+/* ===== صفحة الإعدادات ===== */
+#setBtn{position:relative;margin-inline-start:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-family:Tajawal,sans-serif;font-size:1rem;line-height:1;cursor:pointer}
+#setPage{position:fixed;inset:0;z-index:95;background:var(--bg);display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Tajawal,sans-serif;direction:rtl;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px))}
+#setPage.open{display:flex}
+.set-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.set-head h2{font-size:1.15rem;margin:0;color:var(--green)}
+.set-close{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-family:inherit;font-size:.9rem;cursor:pointer}
+.set-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:12px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+.set-row .t{font-size:.97rem;color:var(--ink)}
+.set-row .s{font-size:.78rem;color:var(--gold);margin-top:2px}
+.set-row .s.bad{color:#d06a4f}
+.set-row .s.ok{color:var(--green)}
+.sw{position:relative;width:46px;height:26px;border-radius:999px;background:var(--line);border:0;cursor:pointer;flex:0 0 auto;transition:background .18s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--card);transition:inset-inline-start .18s}
+.sw.on{background:var(--green)}
+.sw.on::after{inset-inline-start:23px}
+.set-col{padding:11px 0;border-bottom:1px solid var(--line)}
+.set-col:last-child{border-bottom:0}
+.set-sel{width:100%;box-sizing:border-box;margin-top:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:.92rem}
+.set-btn{background:var(--green);color:var(--card);border:0;border-radius:10px;padding:8px 14px;font-family:inherit;font-size:.85rem;cursor:pointer}
+.set-btn.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.set-btn[disabled]{opacity:.5}
+.set-note{font-size:.82rem;line-height:1.8;color:var(--ink);opacity:.85;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:12px}
+.set-credit{font-size:.7rem;opacity:.55;text-align:center;margin-top:4px}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><h1>المصحف</h1><button id="theme" type="button" aria-label="تبديل الوضع الليلي"></button><button id="palBtn" type="button" aria-label="اختيار الألوان">الألوان</button></header>
+<header class="top"><h1>المصحف</h1><button id="theme" type="button" aria-label="تبديل الوضع الليلي"></button><button id="palBtn" type="button" aria-label="اختيار الألوان">الألوان</button><button id="setBtn" type="button" aria-label="الإعدادات" title="الإعدادات">⚙</button></header>
 <p id="msg" role="status">جارٍ التحميل…</p>
+<div id="setPage" role="dialog" aria-label="الإعدادات">
+  <div class="set-head"><h2>الإعدادات</h2><button class="set-close" id="setClose" type="button">رجوع</button></div>
+  <div id="setBody"></div>
+</div>
 <section id="home">
 <button id="resume" hidden></button>
 <input id="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث">
@@ -1630,6 +1661,110 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
     $("reciter").replaceChildren(...d.reciters.map(r => new Option(r.arabic_name || r.translated_name?.name || r.name, r.id)));
     if (current) loadAudio();
   } catch { fail(); }
+})();
+
+// ===== الإعدادات وإشعارات الصلاة =====
+(function(){
+  const page = $("setPage"), body = $("setBody"), btn = $("setBtn");
+  if (!page || !btn) return;
+  const NATIVE = window.MushafNative;
+
+  const open = () => { page.classList.add("open"); render(); };
+  const close = () => page.classList.remove("open");
+  btn.onclick = open;
+  $("setClose").onclick = close;
+
+  function esc(t){ return String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+
+  function state() {
+    if (!NATIVE) return null;
+    try { return JSON.parse(NATIVE.settings()); } catch (e) { return null; }
+  }
+  function status() {
+    if (!NATIVE) return {};
+    try { return JSON.parse(NATIVE.status()); } catch (e) { return {}; }
+  }
+
+  function save() {
+    if (!NATIVE) return;
+    const st = state(); if (!st) return;
+    const prayers = [...body.querySelectorAll("[data-prayer]")].map(b => b.classList.contains("on"));
+    NATIVE.save(JSON.stringify({
+      enabled: body.querySelector("#swOn").classList.contains("on"),
+      adhan: body.querySelector("#swAdhan").classList.contains("on"),
+      city: body.querySelector("#selCity") ? body.querySelector("#selCity").value : st.city,
+      method: body.querySelector("#selMethod") ? body.querySelector("#selMethod").value : st.method,
+      prayers: prayers
+    }));
+    const st2 = status();
+    paintStatus(st2);
+  }
+
+  function paintStatus(st) {
+    const set = (id, ok, okText, badText) => {
+      const el = body.querySelector(id); if (!el) return;
+      el.textContent = ok ? okText : badText;
+      el.className = "s " + (ok ? "ok" : "bad");
+    };
+    set("#stNotif", st.notif, "مسموح", "مش مسموح — دوس السماح");
+    set("#stExact", st.exact, "مسموح", "مش مسموح — المنبه ممكن يتأخر");
+    set("#stBatt", st.battery, "غير مقيدة", "مقيدة — ممكن تأخر الإشعار");
+  }
+
+  function render() {
+    const st = state();
+    if (!st) {
+      body.innerHTML = '<div class="set-note">إشعارات الصلاة بتشتغل جوه تطبيق الأندرويد بس. حمّل التطبيق من صفحة التحميل وافتح الإعدادات من هناك.</div>';
+      return;
+    }
+    const rows = st.names.map((n, i) =>
+      '<div class="set-row"><div><div class="t">' + esc(n) + '</div><div class="s">' + esc(st.times[i]) + '</div></div>' +
+      '<button class="sw ' + (st.prayers[i] ? "on" : "") + '" data-prayer="' + i + '" aria-label="' + esc(n) + '"></button></div>'
+    ).join("");
+
+    body.innerHTML =
+      '<div class="set-card">' +
+        '<div class="set-row"><div><div class="t">إشعارات الصلاة</div><div class="s">تنبيه بوقت كل صلاة</div></div>' +
+          '<button class="sw ' + (st.enabled ? "on" : "") + '" id="swOn"></button></div>' +
+        '<div class="set-row"><div><div class="t">الصوت</div><div class="s">أذان كامل، أو إشعار صامت</div></div>' +
+          '<button class="sw ' + (st.adhan ? "on" : "") + '" id="swAdhan"></button></div>' +
+      '</div>' +
+      '<div class="set-card">' + rows + '</div>' +
+      '<div class="set-card">' +
+        '<div class="set-col"><div class="t">المدينة</div><select class="set-sel" id="selCity">' +
+          st.cities.map(c => '<option value="' + esc(c.id) + '"' + (c.id === st.city ? " selected" : "") + '>' + esc(c.name) + '</option>').join("") +
+        '</select></div>' +
+        '<div class="set-col"><div class="t">طريقة الحساب</div><select class="set-sel" id="selMethod">' +
+          st.methods.map(m => '<option value="' + esc(m.id) + '"' + (m.id === st.method ? " selected" : "") + '>' + esc(m.name) + '</option>').join("") +
+        '</select></div>' +
+      '</div>' +
+      '<div class="set-card">' +
+        '<div class="set-row"><div><div class="t">إذن الإشعارات</div><div class="s" id="stNotif"></div></div>' +
+          '<button class="set-btn" id="btnNotif">السماح</button></div>' +
+        '<div class="set-row"><div><div class="t">المنبهات الدقيقة</div><div class="s" id="stExact"></div></div>' +
+          '<button class="set-btn" id="btnExact">السماح</button></div>' +
+        '<div class="set-row"><div><div class="t">البطارية</div><div class="s" id="stBatt"></div></div>' +
+          '<button class="set-btn" id="btnBatt">فتح</button></div>' +
+      '</div>' +
+      '<div class="set-note">علشان الإشعار يجي في وقته بالظبط، خلي التطبيق شغال من غير قيود البطارية: من زرار «البطارية» فوق، أو من إعدادات الموبايل ← البطارية ← التطبيق ← غير مقيد. كمان لازم إذن الإشعارات والمنبهات الدقيقة يكونوا مسموحين.</div>' +
+      '<div class="set-card"><div class="set-row"><div><div class="t">تجربة الأذان</div><div class="s">بيشغّل الأذان دلوقتي للتجربة</div></div>' +
+        '<button class="set-btn ghost" id="btnTest">تشغيل</button></div></div>' +
+      '<div class="set-credit">تسجيل الأذان: CC0 من ويكيميديا كومنز</div>';
+
+    body.querySelectorAll(".sw").forEach(b => {
+      b.onclick = () => { b.classList.toggle("on"); save(); };
+    });
+    const sc = body.querySelector("#selCity"), sm = body.querySelector("#selMethod");
+    if (sc) sc.onchange = save;
+    if (sm) sm.onchange = save;
+    body.querySelector("#btnNotif").onclick = () => { NATIVE.askNotifications(); setTimeout(() => paintStatus(status()), 800); };
+    body.querySelector("#btnExact").onclick = () => { NATIVE.openExactAlarm(); setTimeout(() => paintStatus(status()), 800); };
+    body.querySelector("#btnBatt").onclick = () => { NATIVE.openBattery(); setTimeout(() => paintStatus(status()), 800); };
+    body.querySelector("#btnTest").onclick = () => { NATIVE.testAdhan(); };
+    paintStatus(status());
+  }
+
+  window.mushafSettingsChanged = () => { if (page.classList.contains("open")) render(); };
 })();
 </script>
 </body>
