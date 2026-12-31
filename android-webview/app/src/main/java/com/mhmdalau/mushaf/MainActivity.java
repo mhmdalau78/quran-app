@@ -45,8 +45,8 @@ import java.net.URL;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_VERSION = "1.2.0";
-    private static final int BUILD_CODE = 14;
+    private static final String APP_VERSION = "1.2.1";
+    private static final int BUILD_CODE = 15;
     private static final String START_URL =
             "https://quran-app-mido-443e.vercel.app/?appv=" + APP_VERSION + "&b=" + BUILD_CODE;
     private static final String HOST = "quran-app-mido-443e.vercel.app";
@@ -511,6 +511,14 @@ public class MainActivity extends Activity {
                     methods.put(mo);
                 }
                 o.put("methods", methods);
+                o.put("muezzin", Prefs.muezzin(MainActivity.this));
+                org.json.JSONArray muezzins = new org.json.JSONArray();
+                for (String[] z : Prefs.MUEZZINS) {
+                    org.json.JSONObject zo = new org.json.JSONObject();
+                    zo.put("id", z[0]); zo.put("name", z[1]);
+                    muezzins.put(zo);
+                }
+                o.put("muezzins", muezzins);
                 o.put("nextIndex", PrayerScheduler.nextIndex(MainActivity.this));
                 return o.toString();
             } catch (Exception e) {
@@ -547,6 +555,7 @@ public class MainActivity extends Activity {
                 Prefs.setAdhan(MainActivity.this, o.optBoolean("adhan", true));
                 if (o.has("city")) Prefs.setCity(MainActivity.this, o.getString("city"));
                 if (o.has("method")) Prefs.setMethod(MainActivity.this, o.getString("method"));
+                if (o.has("muezzin")) Prefs.setMuezzin(MainActivity.this, o.getString("muezzin"));
                 org.json.JSONArray pr = o.optJSONArray("prayers");
                 if (pr != null) {
                     for (int i = 0; i < Prefs.N && i < pr.length(); i++) {

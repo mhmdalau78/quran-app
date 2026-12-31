@@ -27,7 +27,10 @@
     + '.set-btn{background:var(--green);color:var(--card);border:0;border-radius:10px;padding:8px 14px;font-family:inherit;font-size:.85rem;cursor:pointer}'
     + '.set-btn.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}'
     + '.set-note{font-size:.82rem;line-height:1.8;color:var(--ink);opacity:.85;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:12px}'
-    + '.set-credit{font-size:.7rem;opacity:.55;text-align:center;margin-top:4px}';
+    + '.set-credit{font-size:.7rem;opacity:.55;text-align:center;margin-top:4px}'
+    + 'details.set-credit{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;text-align:start;line-height:1.9}'
+    + 'details.set-credit summary{cursor:pointer;text-align:center;opacity:.9}'
+    + 'details.set-credit[open] summary{margin-bottom:6px}';
 
   var st = document.createElement("style");
   st.textContent = css;
@@ -62,6 +65,7 @@
       adhan: body.querySelector("#swAdhan").classList.contains("on"),
       city: body.querySelector("#selCity").value,
       method: body.querySelector("#selMethod").value,
+      muezzin: body.querySelector("#selMuezzin").value,
       prayers: prayers
     }));
     paint(status());
@@ -91,6 +95,9 @@
       + '<div class="set-row"><div><div class="t">الصوت</div><div class="s">أذان كامل، أو إشعار صامت</div></div><button class="sw ' + (s.adhan ? "on" : "") + '" id="swAdhan"></button></div>'
       + '</div>'
       + '<div class="set-card">' + rows + '</div>'
+      + '<div class="set-card"><div class="set-col"><div class="t">المؤذن</div><div class="s">صوت الأذان — اختار المؤذن اللي يعجبك</div><select class="set-sel" id="selMuezzin">'
+      + (s.muezzins || []).map(function (m) { return '<option value="' + esc(m.id) + '"' + (m.id === s.muezzin ? " selected" : "") + '>' + esc(m.name) + '</option>'; }).join("")
+      + '</select></div></div>'
       + '<div class="set-card">'
       + '<div class="set-col"><div class="t">المدينة</div><select class="set-sel" id="selCity">'
       + s.cities.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === s.city ? " selected" : "") + '>' + esc(c.name) + '</option>'; }).join("")
@@ -105,14 +112,22 @@
       + '<div class="set-row"><div><div class="t">البطارية</div><div class="s" id="stBatt"></div></div><button class="set-btn" id="btnBatt">فتح</button></div>'
       + '</div>'
       + '<div class="set-note">علشان الإشعار يجي في وقته بالظبط، خلي التطبيق شغال من غير قيود البطارية: من زرار «البطارية» فوق، أو من إعدادات الموبايل ← البطارية ← التطبيق ← غير مقيد. كمان لازم إذن الإشعارات والمنبهات الدقيقة يكونوا مسموحين.</div>'
-      + '<div class="set-card"><div class="set-row"><div><div class="t">تجربة الأذان</div><div class="s">بيشغّل الأذان دلوقتي للتجربة</div></div><button class="set-btn ghost" id="btnTest">تشغيل</button></div></div>'
-      + '<div class="set-credit">تسجيل الأذان: CC0 من ويكيميديا كومنز</div>';
+      + '<div class="set-card"><div class="set-row"><div><div class="t">تجربة الأذان</div><div class="s">بيشغّل المؤذن المختار دلوقتي</div></div><button class="set-btn ghost" id="btnTest">تشغيل</button></div></div>'
+      + '<details class="set-credit"><summary>مصادر الأذان ورخصه</summary>'
+      + '<div>الحرم المكي — Seyfula Islam، رخصة CC BY 3.0، ويكيميديا كومنز</div>'
+      + '<div>عبد الناصر حَرَّك (مصر) — أرشيف الإنترنت، علامة الملكية العامة 1.0</div>'
+      + '<div>قطر — الدوحة — أرشيف الإنترنت، علامة الملكية العامة 1.0</div>'
+      + '<div>المدينة — مسجد قباء (عبدالمجيد السريحي) — أرشيف الإنترنت، علامة الملكية العامة 1.0</div>'
+      + '<div>المؤذن فؤاد — أرشيف الإنترنت، علامة الملكية العامة 1.0</div>'
+      + '<div>الافتراضي — Aaqib Azeez، رخصة CC0، ويكيميديا كومنز</div>'
+      + '</details>';
 
     [].forEach.call(body.querySelectorAll(".sw"), function (b) {
       b.onclick = function () { b.classList.toggle("on"); save(); };
     });
     body.querySelector("#selCity").onchange = save;
     body.querySelector("#selMethod").onchange = save;
+    body.querySelector("#selMuezzin").onchange = save;
     body.querySelector("#btnNotif").onclick = function () { MushafNative.askNotifications(); setTimeout(function () { paint(status()); }, 900); };
     body.querySelector("#btnExact").onclick = function () { MushafNative.openExactAlarm(); setTimeout(function () { paint(status()); }, 900); };
     body.querySelector("#btnBatt").onclick = function () { MushafNative.openBattery(); setTimeout(function () { paint(status()); }, 900); };

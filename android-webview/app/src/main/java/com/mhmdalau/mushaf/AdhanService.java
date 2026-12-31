@@ -46,7 +46,7 @@ public class AdhanService extends Service {
     private static void play(Context c) {
         try {
             stopPlayer();
-            player = MediaPlayer.create(c, R.raw.adhan);
+            player = MediaPlayer.create(c, Prefs.rawFor(c));
             if (player == null) return;
             player.setWakeMode(c, PowerManager.PARTIAL_WAKE_LOCK);
             player.setAudioAttributes(new AudioAttributes.Builder()

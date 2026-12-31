@@ -30,6 +30,16 @@ public final class Prefs {
             {"umm", "أم القرى (مكة)", "18.5", "90"}
     };
 
+    // المؤذنين: المعرف، الاسم اللي بيظهر في الإعدادات
+    public static final String[][] MUEZZINS = {
+            {"mecca", "الحرم المكي"},
+            {"egypt", "مصري — عبد الناصر حَرَّك"},
+            {"qatar", "قطر — الدوحة"},
+            {"madinah", "المدينة — مسجد قباء"},
+            {"fouad", "المؤذن فؤاد"},
+            {"default", "الافتراضي"}
+    };
+
     private Prefs() {}
 
     public static SharedPreferences get(Context c) {
@@ -50,6 +60,20 @@ public final class Prefs {
 
     public static String method(Context c) { return get(c).getString("method", "egas"); }
     public static void setMethod(Context c, String v) { get(c).edit().putString("method", v).apply(); }
+
+    public static String muezzin(Context c) { return get(c).getString("muezzin", "default"); }
+    public static void setMuezzin(Context c, String v) { get(c).edit().putString("muezzin", v).apply(); }
+
+    /** ملف صوت الأذان المختار جوه التطبيق. */
+    public static int rawFor(Context c) {
+        String id = muezzin(c);
+        if ("mecca".equals(id)) return R.raw.adhan_mecca;
+        if ("egypt".equals(id)) return R.raw.adhan_egypt;
+        if ("qatar".equals(id)) return R.raw.adhan_qatar;
+        if ("madinah".equals(id)) return R.raw.adhan_madinah;
+        if ("fouad".equals(id)) return R.raw.adhan_fouad;
+        return R.raw.adhan;
+    }
 
     public static String[] cityRow(Context c) {
         String id = city(c);
