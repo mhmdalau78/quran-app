@@ -1,6 +1,6 @@
 {
-  "versionName": "1.2.1",
-  "versionCode": 15,
-  "apkUrl": "https://github.com/mhmdalau78/quran-app/releases/download/v1.2.1/mushaf-1.2.1.apk",
-  "notes": "تحديث 1.2.1: اختيار المؤذن — خمس تسجيلات أذان جوه التطبيق (الحرم المكي، مصري، قطر، المدينة، فؤاد) غير الأذان الافتراضي، وكلها بتشتغل من غير إنترنت."
+  "versionName": "1.2.2",
+  "versionCode": 16,
+  "apkUrl": "https://github.com/mhmdalau78/quran-app/releases/download/v1.2.2/mushaf-1.2.2.apk",
+  "notes": "تحديث 1.2.2: المصحف كامل جوه التطبيق — ٦٠٤ صفحة بخطوطها، يفتح ويقرأ من غير إنترنت، وتقليب الصفحة فوري من غير أي انتظار."
 }

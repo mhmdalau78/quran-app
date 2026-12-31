@@ -2,3 +2,8 @@
 .env.local
 node_modules
 .vercel
+
+# خطوط صفحات المصحف (97 ميجا) مش بتترفع على جيت هب — بتتبني في الـAPK
+android-webview/app/src/main/assets/web/fonts/p*.woff2
+android-webview/app/src/main/assets/web/fonts/uthmanic.woff2
+android-webview/app/src/main/assets/web/fonts/sura_names.woff2

@@ -7,8 +7,8 @@ android {
         applicationId 'com.mhmdalau.mushaf'
         minSdk 24
         targetSdk 36
-        versionCode 14
-        versionName '1.2.0'
+        versionCode 16
+        versionName '1.2.2'
     }
     buildTypes {
         release {
@@ -18,5 +18,9 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+    // الخطوط والأصوات مضغوطة أصلًا: من غير إعادة ضغط عشان البناء يبقى أسرع والملف يفضل زي ما هو
+    androidResources {
+        noCompress += ["woff2", "otf", "ttf", "mp3"]
     }
 }

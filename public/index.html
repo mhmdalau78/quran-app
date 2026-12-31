@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>المصحف</title>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/amiri-quran.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/kfgqpc-uthmanic-hafs.otf" as="font" type="font/otf" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -21,6 +20,12 @@
 <style>
 @font-face{font-family:"KFGQPC HAFS";src:url("fonts/kfgqpc-uthmanic-hafs.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Amiri Quran Local";src:url("fonts/amiri-quran.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+/* خطوط الواجهة محلية: مفيش أي طلب لجوجل، والتطبيق بيفضل شكله زي ما هو من غير نت */
+@font-face{font-family:"Amiri Quran";src:url("fonts/amiri-quran.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/tajawal-400-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/tajawal-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/tajawal-700-ar.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/tajawal-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* الهوية: ألوان مستخرجة من دليل الهوية — رمل، أرجواني، أخضر داكن، وردي، ذهبي مطفأ */
 :root[data-theme="light"]{color-scheme:light;--bg:#f6f2e7;--bg2:#efe8d8;--card:#fffdf6;--ink:#16241d;--green:#1e4d3b;--gold:#8f6d22;--line:#e3dbc6;--paper:#f8f1dd}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0b1c16;--bg2:#07140f;--card:#122a21;--ink:#f1ead9;--green:#c9a961;--gold:#c8a25b;--line:#1f3a2e;--paper:#10231b}
@@ -314,8 +319,79 @@ async function apiFallback(q) {
   return d;
 }
 
-async function api(q) {
-  $("msg").textContent = "جارٍ التحميل…";
+// ===== المصحف كامل جوه التطبيق: البيانات محلية ومفيش أي انتظار في التقليب =====
+const LOCAL_MODE = location.hostname === "appassets.androidplatform.net"
+  || new URLSearchParams(location.search).get("local") === "1";
+const STORE = { pages: null, chapters: null, versePage: null, basmala: "", ready: false, job: null };
+
+function storeLoad() {
+  if (STORE.ready) return Promise.resolve(true);
+  if (STORE.job) return STORE.job;
+  STORE.job = (async () => {
+    try {
+      const r = await fetch("quran/pages.json");
+      if (!r.ok) return false;
+      const d = await r.json();
+      if (!d || !d.pages) return false;
+      STORE.pages = d.pages;
+      const vp = new Map();
+      for (const k in d.pages) for (const v of d.pages[k].v) vp.set(v[0], Number(k));
+      STORE.versePage = vp;
+      try {
+        const c = await fetch("quran/chapters.json");
+        if (c.ok) { const cj = await c.json(); STORE.chapters = cj.chapters || null; }
+      } catch {}
+      STORE.basmala = (d.pages[1] && d.pages[1].v[0] && d.pages[1].v[0][1]) || "";
+      STORE.ready = true;
+      return true;
+    } catch { return false; }
+  })();
+  return STORE.job;
+}
+
+function storeVerses(p) {
+  const d = STORE.pages && STORE.pages[p];
+  if (!d) return null;
+  const out = [], byKey = new Map();
+  for (const [key, text] of d.v) {
+    const v = { verse_key: key, verse_number: Number(key.split(":")[1]), text_uthmani: text,
+                words: [], juz_number: d.j, hizb_number: d.h, page_number: Number(p) };
+    out.push(v); byKey.set(key, v);
+  }
+  for (let i = 0; i < d.l.length; i++) {
+    for (const [code, key, isEnd] of d.l[i]) {
+      const v = byKey.get(key); if (!v) continue;
+      v.words.push({ line_number: i + 1, code_v2: code, char_type_name: isEnd ? "end" : "word",
+                     verse_key: key, verse_number: v.verse_number });
+    }
+  }
+  return out;
+}
+
+function storeAnswer(q) {
+  if (!STORE.ready) return null;
+  const p = new URLSearchParams(q), t = p.get("type");
+  if (t === "chapters") return STORE.chapters ? { chapters: STORE.chapters } : null;
+  if (t === "basmala") return { verse: { text_uthmani: STORE.basmala } };
+  if (t === "pagewords" || t === "page") {
+    const vs = storeVerses(Number(p.get("id")));
+    return vs ? { verses: vs } : null;
+  }
+  if (t === "key") {
+    const k = p.get("id") || "";
+    const pg = STORE.versePage.get(k);
+    if (!pg) return null;
+    const v = (storeVerses(pg) || []).find(x => x.verse_key === k);
+    return v ? { verse: Object.assign({ page_number: pg }, v) } : null;
+  }
+  return null;
+}
+
+async function api(q, quiet) {
+  if (!STORE.ready) { try { await storeLoad(); } catch {} }
+  const local = storeAnswer(q);
+  if (local) return local;
+  if (!quiet) $("msg").textContent = "جارٍ التحميل…";
   let d = null;
   try {
     const r = await fetch("/api/quran?" + q);
@@ -323,9 +399,9 @@ async function api(q) {
   } catch {}
   if (!d) {
     try { d = await apiFallback(q); }
-    catch (e) { $("msg").textContent = ""; throw e; }
+    catch (e) { if (!quiet) $("msg").textContent = ""; throw e; }
   }
-  $("msg").textContent = "";
+  if (!quiet) $("msg").textContent = "";
   return d;
 }
 const fail = () => $("msg").textContent = "التحميل فشل. اتأكد من النت والمفاتيح وجرّب تاني.";
@@ -416,6 +492,9 @@ async function openPage(p, focusKey) {
 
 // ===== صفحة مصحف حقيقية: خطوط QCF V2 وكلمات بسطرها =====
 const QF_FONTS = "https://verses.quran.foundation/fonts/quran";
+// في التطبيق خطوط الصفحات كلها جوه الملف، وعلى الموقع بتتجاب من الشبكة
+const pageFontUrl = n => LOCAL_MODE ? "fonts/p" + n + ".woff2" : QF_FONTS + "/hafs/v2/woff2/p" + n + ".woff2";
+function prefetchFonts(n) { if (n >= 1 && n <= TOTAL_PAGES) loadFont("p" + n, pageFontUrl(n)).catch(() => {}); }
 const fontJobs = new Map();
 function loadFont(name, url) {
   if (!fontJobs.has(name)) {
@@ -509,12 +588,12 @@ async function renderWordsPage(d, wanted) {
   if (!verses.length) return false;
   if (!verses[0].words || verses[0].words[0].line_number === undefined) return false;
 
-  await Promise.all([
-    loadFont("p" + wanted, QF_FONTS + "/hafs/v2/woff2/p" + wanted + ".woff2"),
-    loadFont("v1p" + wanted, QF_FONTS + "/hafs/v1/woff2/p" + wanted + ".woff2"),
-    loadFont("uthmanic", QF_FONTS + "/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2"),
-    loadFont("surahnames", QF_FONTS + "/surah-names/v1/sura_names.woff2"),
+  const fonts = await Promise.allSettled([
+    loadFont("p" + wanted, pageFontUrl(wanted)),
+    loadFont("uthmanic", LOCAL_MODE ? "fonts/uthmanic.woff2" : QF_FONTS + "/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2"),
+    loadFont("surahnames", LOCAL_MODE ? "fonts/sura_names.woff2" : QF_FONTS + "/surah-names/v1/sura_names.woff2"),
   ]);
+  if (fonts[0].status === "rejected") throw new Error("page font");
 
   const lines = new Map(), texts = new Map();
   window.MP_TEXTS = texts;
@@ -617,7 +696,7 @@ async function renderWordsPage(d, wanted) {
       const b = document.createElement("div");
       b.className = "mp-line mp-bsm";
       b.style.fontFamily = "p1";
-      loadFont("p1", QF_FONTS + "/hafs/v2/woff2/p1.woff2").catch(() => {});
+      loadFont("p1", pageFontUrl(1)).catch(() => {});
       ["\uFC41", "\uFC42", "\uFC43", "\uFC44"].forEach(c => {
         const sp = document.createElement("span");
         sp.textContent = c;
@@ -745,6 +824,10 @@ async function loadPage(focusKey) {
       $("pager").hidden = false;
       $("prev").disabled = page <= 1;
       $("next").disabled = page >= TOTAL_PAGES;
+      // الصفحات اللي جنبه جاهزة قبل ما يقلّب
+      prefetchFonts(page + 1);
+      prefetchFonts(page - 1);
+      prefetchFonts(page + 2);
       loadAudio();
       return;
     }
@@ -1003,14 +1086,14 @@ async function loadAudio() {
   if (vq.on || verseStarting) return;
   const c = current, id = $("reciter").value;
   $("audio").pause(); $("audio").removeAttribute("src"); $("audio").load();
-  if (!id) return;
+  if (!id || !c) return;
   try {
-    const d = await api("type=audio&id=" + id + "&chapter=" + c.id);
+    const d = await api("type=audio&id=" + id + "&chapter=" + c.id, true);
     const f = d.audio_files.find(a => a.chapter_id === c.id);
     if (c !== current || id !== $("reciter").value || !f) return;
     const local = await cachedAudio(f.audio_url);
     $("audio").src = local || f.audio_url;
-  } catch { fail(); }
+  } catch { /* الصوت لوحده: لو النت قطع مفيش رسالة على صفحة القراءة */ }
 }
 
 // العلامات: إضافة، مسح، والقفز للسورة والآية
@@ -1603,7 +1686,7 @@ $("install").onclick = async () => {
   $("install").hidden = true;
 };
 
-if ("serviceWorker" in navigator) {
+if (!LOCAL_MODE && "serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (sessionStorage.getItem("swReloaded") === "1") return;
     sessionStorage.setItem("swReloaded", "1");
@@ -1638,6 +1721,8 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
 
 (async () => {
   try {
+    await storeLoad();
+    if (STORE.ready) { $("msg").textContent = ""; } // المصحف محلي: مفيش أي تحميل
     try {
       const cached = localStorage.getItem("chaptersCache");
       if (cached) { chapters = JSON.parse(cached) || []; }
@@ -1660,10 +1745,12 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
   } catch { return fail(); }
   try {
     basmala = (await api("type=basmala")).verse.text_uthmani;
-    const d = await api("type=reciters");
+  } catch {}
+  try {
+    const d = await api("type=reciters", true);
     $("reciter").replaceChildren(...d.reciters.map(r => new Option(r.arabic_name || r.translated_name?.name || r.name, r.id)));
     if (current) loadAudio();
-  } catch { fail(); }
+  } catch { /* من غير نت: القراءة شغالة، والاستماع لما النت يرجع */ }
 })();
 
 // ===== الإعدادات وإشعارات الصلاة =====

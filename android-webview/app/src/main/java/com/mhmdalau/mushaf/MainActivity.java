@@ -17,6 +17,7 @@ import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.JavascriptInterface;
@@ -45,10 +46,12 @@ import java.net.URL;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_VERSION = "1.2.1";
-    private static final int BUILD_CODE = 15;
+    private static final String APP_VERSION = "1.2.2";
+    private static final int BUILD_CODE = 16;
+    // التطبيق بيقرا من ملفاته هو: المصحف كله جوه الـAPK، مفيش أي حاجة بتيجي من النت
+    private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String START_URL =
-            "https://quran-app-mido-443e.vercel.app/?appv=" + APP_VERSION + "&b=" + BUILD_CODE;
+            "https://" + ASSET_HOST + "/index.html?appv=" + APP_VERSION + "&b=" + BUILD_CODE;
     private static final String HOST = "quran-app-mido-443e.vercel.app";
 
     private WebView web;
@@ -95,6 +98,25 @@ public class MainActivity extends Activity {
 
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if (u == null || !ASSET_HOST.equals(u.getHost())) return null;
+                String path = u.getPath();
+                if (path == null || path.length() == 0 || "/".equals(path)) path = "/index.html";
+                String asset = "web" + path;
+                try {
+                    java.io.InputStream in = getAssets().open(asset);
+                    return new WebResourceResponse(mimeOf(asset), null, 200, "OK", null, in);
+                } catch (Exception e) {
+                    try {
+                        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null,
+                                new java.io.ByteArrayInputStream(new byte[0]));
+                    } catch (Exception ignored) {
+                        return null;
+                    }
+                }
+            }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return handleUrl(req.getUrl());
@@ -213,6 +235,9 @@ public class MainActivity extends Activity {
     private boolean handleUrl(Uri uri) {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
         String host = uri.getHost() == null ? "" : uri.getHost();
+        if (("http".equals(scheme) || "https".equals(scheme)) && ASSET_HOST.equalsIgnoreCase(host)) {
+            return false; // ملفات التطبيق نفسه
+        }
         if (("http".equals(scheme) || "https".equals(scheme)) && HOST.equalsIgnoreCase(host)) {
             return false; // keep it inside the app
         }
@@ -475,6 +500,23 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** نوع الملف عشان الويب فيو يعرف يقراه صح (خطوط، JSON، صفحات). */
+    private static String mimeOf(String name) {
+        String n = name.toLowerCase();
+        if (n.endsWith(".html")) return "text/html";
+        if (n.endsWith(".js")) return "application/javascript";
+        if (n.endsWith(".json") || n.endsWith(".webmanifest")) return "application/json";
+        if (n.endsWith(".css")) return "text/css";
+        if (n.endsWith(".woff2")) return "font/woff2";
+        if (n.endsWith(".woff")) return "font/woff";
+        if (n.endsWith(".otf")) return "font/otf";
+        if (n.endsWith(".ttf")) return "font/ttf";
+        if (n.endsWith(".png")) return "image/png";
+        if (n.endsWith(".svg")) return "image/svg+xml";
+        if (n.endsWith(".mp3")) return "audio/mpeg";
+        return "application/octet-stream";
     }
 
     // ===== جسر إعدادات إشعارات الصلاة =====
