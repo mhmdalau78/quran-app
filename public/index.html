@@ -227,6 +227,8 @@ details.set-credit[open] summary{margin-bottom:6px}
 #searchList .row .txt{display:block;font-family:"Amiri Quran Local","Amiri Quran","KFGQPC HAFS",serif;font-size:1.05rem;line-height:1.9;margin-top:4px}
 #searchList .row .txt b{color:var(--gold);font-weight:700}
 #searchList .empty{opacity:.75;font-size:.9rem;padding:10px 2px;font-family:Tajawal,sans-serif}
+#mzToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:90;background:var(--ink);color:var(--bg);font-family:Tajawal,sans-serif;font-size:.85rem;line-height:1.6;padding:10px 16px;border-radius:12px;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+#mzToast.on{opacity:.95;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -1066,8 +1068,9 @@ async function cacheVerse(url) {
 // التشغيل بيبدأ من الآية اللي فوق الصفحة اللي هو واقف عليها
 async function startVersePlayback(startKey) {
   const s = surahOf(startKey) || current;
-  const rid = $("reciter").value;
-  if (!s || !rid) return false;
+  if (!s) return false;
+  const rid = await ensureReciters();
+  if (!rid) { toast("محتاج نت عشان صوت التلاوة. جرّب تاني بعد شوية."); return false; }
   const count = Number(s.verses_count || (s.verses && s.verses.length) || 0);
   if (!count) return false;
   const keys = Array.from({ length: count }, (_, n) => s.id + ":" + (n + 1));
@@ -1100,6 +1103,28 @@ function stopVerse() { vq.on = false; clearHl(); }
 
 // تكرار آية واحدة كام مرة (لوضع الحفظ)
 let repJob = 0;
+function toast(t) {
+  let el = document.getElementById("mzToast");
+  if (!el) { el = document.createElement("div"); el.id = "mzToast"; document.body.append(el); }
+  el.textContent = t;
+  el.classList.add("on");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("on"), 3600);
+}
+// لو قايمة القرّاء فاضية (الشبكة قطعت وقت التحميل) بنجيبها وقت الطلب، وبعدها قايمة احتياطية
+const FALLBACK_RECITERS = [[4, "أبو بكر الشاطرى"], [19, "أحمد العجمي"], [160, "بندر بليلة"], [161, "خليفة الطنيجي"], [13, "سعد الغامدي"], [10, "سعود الشريم"]];
+async function ensureReciters() {
+  const sel = $("reciter");
+  if (sel.options.length && sel.value) return sel.value;
+  try {
+    const d = await api("type=reciters", true);
+    if (d && d.reciters && d.reciters.length) {
+      sel.replaceChildren(...d.reciters.map(r => new Option(r.arabic_name || (r.translated_name && r.translated_name.name) || r.name, r.id)));
+    }
+  } catch {}
+  if (!sel.options.length) sel.replaceChildren(...FALLBACK_RECITERS.map(([id, n]) => new Option(n, id)));
+  return sel.value;
+}
 // الموبايل بيمنع الصوت لو التشغيل جاي بعد انتظار شبكة: بنفتح المشغل من أول لمسة
 function unlockAudio() {
   const a = $("audio");
@@ -1111,8 +1136,8 @@ document.addEventListener("pointerdown", unlockAudio, { once: true, passive: tru
 document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
 async function repeatVerse(key, times) {
   stopVerse();
-  const rid = $("reciter").value;
-  if (!rid) return;
+  const rid = await ensureReciters();
+  if (!rid) { toast("محتاج نت عشان صوت التلاوة. جرّب تاني بعد شوية."); return; }
   const url = await verseUrl(rid, key);
   if (!url) return;
   const local = await cachedAudio(url);
@@ -1129,6 +1154,7 @@ async function repeatVerse(key, times) {
   a.src = local || url;
   try { await a.play(); } catch {}
   setTimeout(() => { if (job === repJob && a.paused) { try { a.play().catch(() => {}); } catch {} } }, 350);
+  setTimeout(() => { if (job === repJob && a.paused) toast("الصوت مشتغلش. دوس تاني، أو اتأكد من النت."); }, 1600);
   hlVerse(key);
 }
 
