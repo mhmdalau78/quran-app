@@ -231,6 +231,12 @@ details.set-credit[open] summary{margin-bottom:6px}
 #mzToast.on{opacity:.95;transform:translate(-50%,0)}
 #install{margin:16px auto 8px;display:block;border:1px dashed color-mix(in srgb,var(--gold) 55%,transparent);background:transparent;color:var(--green);font-family:Tajawal,sans-serif;font-size:.78rem;border-radius:12px;padding:9px 16px;cursor:pointer}
 #install[hidden]{display:none}
+.set-num{display:flex;align-items:center;gap:10px;margin-top:8px}
+.set-num span{min-width:38px;text-align:center;font-size:1.15rem;font-weight:700;color:var(--green)}
+.set-num .set-btn{padding:6px 14px;font-size:1.05rem;line-height:1}
+.adh{cursor:pointer;position:relative;transition:background-color .2s ease,border-color .2s ease}
+.adh .cnt{position:absolute;inset-inline-end:12px;bottom:10px;font-size:.68rem;color:var(--gold)}
+.adh.done{border-color:color-mix(in srgb,var(--gold) 60%,transparent);background:color-mix(in srgb,var(--gold) 8%,var(--card))}
 /* ===== الواجهة الجديدة: كارت الصلاة، المتكررات، الشريط السفلي ===== */
 #home{padding-bottom:8px}
 .pcard{position:relative;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 10%,var(--card)),var(--card));overflow:hidden;margin:6px 0 4px}
@@ -1937,14 +1943,46 @@ async function loadAdhkar() {
   adhkarData = await r.json();
   return adhkarData;
 }
-function renderAdhkarList(box, list) {
-  box.replaceChildren(...list.map(it => {
+function adhTarget(count) {
+  if (!count) return 0;
+  const t = String(count).replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  if (/واحدة/.test(t)) return 1;
+  const n = t.match(/\d+/);
+  if (n) return Number(n[0]);
+  if (/سبع/.test(t)) return 7;
+  if (/ثلاث/.test(t)) return 3;
+  if (/عشر/.test(t)) return 10;
+  return 0;
+}
+function adhDayKey() { const d = new Date(); return "adh-" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function adhCounts() { try { return JSON.parse(localStorage.getItem(adhDayKey()) || "{}") || {}; } catch { return {}; } }
+function adhSave(o) { try { localStorage.setItem(adhDayKey(), JSON.stringify(o)); } catch {} }
+const arDigits = (v) => String(v).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+function renderAdhkarList(box, list, part) {
+  const counts = adhCounts();
+  box.replaceChildren(...list.map((it, i) => {
+    const key = part + ":" + i;
+    const target = adhTarget(it.count);
+    let done = Number(counts[key]) || 0;
     const d = document.createElement("div");
     d.className = "adh";
     const p = document.createElement("p");
     p.textContent = it.text;
-    d.append(p);
-    if (it.count) { const c = document.createElement("span"); c.className = "c"; c.textContent = "× " + String(it.count).replace(/\d/g, x => "٠١٢٣٤٥٦٧٨٩"[x]); d.append(c); }
+    const c = document.createElement("span");
+    c.className = "cnt";
+    const paint = () => {
+      if (target > 1) c.textContent = arDigits(Math.min(done, target)) + " / " + arDigits(target) + (done >= target ? " ✓ تم" : "");
+      else c.textContent = done > 0 ? "تم ✓" : "";
+      d.classList.toggle("done", target > 0 && done >= target);
+    };
+    paint();
+    d.append(p, c);
+    d.onclick = () => {
+      if (target > 0 && done >= target) { done = 0; }
+      else { done += 1; }
+      counts[key] = done; adhSave(counts); paint();
+    };
     return d;
   }));
 }
@@ -1955,8 +1993,8 @@ async function showAzkar() {
   scrollTo(0, 0);
   try {
     const d = await loadAdhkar();
-    renderAdhkarList($("adhMorning"), d.morning || []);
-    renderAdhkarList($("adhEvening"), d.evening || []);
+    renderAdhkarList($("adhMorning"), d.morning || [], "m");
+    renderAdhkarList($("adhEvening"), d.evening || [], "e");
   } catch {
     $("adhMorning").textContent = "الأذكار محتاجة نت أول مرة.";
   }
@@ -2275,6 +2313,61 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
     set("#stBatt", st.battery, "غير مقيدة", "مقيدة — ممكن تأخر الإشعار");
   }
 
+  function wirdCardHtml() {
+    return '<div class="set-card">' +
+      '<div class="set-col"><div class="t">ورد اليوم</div><div class="s">عدد الصفحات اللي تحب تقرأها كل يوم</div>' +
+        '<div class="set-num"><button class="set-btn ghost" id="wdMinus" type="button">−</button><span id="wdTarget">٣</span><button class="set-btn ghost" id="wdPlus" type="button">+</button></div></div>' +
+      '<div class="set-row"><div><div class="t">تنبيه الورد</div><div class="s" id="wdRemLabel">كل يوم في نفس الوقت</div></div>' +
+        '<input class="set-sel" type="time" id="wdRem"></div>' +
+      '<div class="set-row"><div><div class="t">أذكار الصباح والمساء</div><div class="s">تنبيه بوقت الأذكار</div></div>' +
+        '<button class="sw" id="wdAdh" type="button"></button></div>' +
+      '<div class="set-row"><div><div class="t">أذكار الصباح</div></div><input class="set-sel" type="time" id="wdMorn"></div>' +
+      '<div class="set-row"><div><div class="t">أذكار المساء</div></div><input class="set-sel" type="time" id="wdEve"></div>' +
+    '</div>';
+  }
+
+  function wireWird() {
+    if (!NATIVE || !NATIVE.getWirdJson) return;
+    let w = {}, a = {};
+    try { w = JSON.parse(NATIVE.getWirdJson() || "{}"); } catch (e) {}
+    try { a = JSON.parse(NATIVE.getAdhkarJson() || "{}"); } catch (e) {}
+    const tgt = body.querySelector("#wdTarget");
+    if (!tgt) return;
+    let target = Number(w.target) || 3;
+    const paint = () => { tgt.textContent = String(target).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]); };
+    paint();
+    const plus = body.querySelector("#wdPlus"), minus = body.querySelector("#wdMinus");
+    if (plus) plus.onclick = () => { target = Math.min(40, target + 1); paint(); try { NATIVE.setWirdTarget(target); } catch (e) {} };
+    if (minus) minus.onclick = () => { target = Math.max(1, target - 1); paint(); try { NATIVE.setWirdTarget(target); } catch (e) {} };
+
+    const hh = (n, d) => String((n == null ? d : n)).padStart(2, "0");
+    const rem = body.querySelector("#wdRem");
+    if (rem) {
+      rem.value = hh(w.reminderHour, 8) + ":" + hh(w.reminderMinute, 0);
+      rem.onchange = () => {
+        const [h, m] = (rem.value || "08:00").split(":").map(Number);
+        try { NATIVE.setReminderTime(h, m); } catch (e) {}
+      };
+    }
+    const adh = body.querySelector("#wdAdh");
+    if (adh) {
+      if (a.enabled) adh.classList.add("on");
+      adh.onclick = () => { adh.classList.toggle("on"); try { NATIVE.setAdhkarEnabled(adh.classList.contains("on")); } catch (e) {} };
+    }
+    const morn = body.querySelector("#wdMorn"), eve = body.querySelector("#wdEve");
+    const mH = a.morningHour != null ? a.morningHour : (a.mh != null ? a.mh : 7);
+    const mM = a.morningMinute != null ? a.morningMinute : (a.mm != null ? a.mm : 0);
+    const eH = a.eveningHour != null ? a.eveningHour : (a.eh != null ? a.eh : 17);
+    const eM = a.eveningMinute != null ? a.eveningMinute : (a.em != null ? a.em : 0);
+    const pushTimes = () => {
+      const [mh, mm] = (morn.value || "07:00").split(":").map(Number);
+      const [eh, em] = (eve.value || "17:00").split(":").map(Number);
+      try { NATIVE.setAdhkarTimes(mh, mm, eh, em); } catch (e) {}
+    };
+    if (morn) { morn.value = hh(mH, 7) + ":" + hh(mM, 0); morn.onchange = pushTimes; }
+    if (eve) { eve.value = hh(eH, 17) + ":" + hh(eM, 0); eve.onchange = pushTimes; }
+  }
+
   function render() {
     const st = state();
     if (!st) {
@@ -2316,6 +2409,7 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
       '<div class="set-note">علشان الإشعار يجي في وقته بالظبط، خلي التطبيق شغال من غير قيود البطارية: من زرار «البطارية» فوق، أو من إعدادات الموبايل ← البطارية ← التطبيق ← غير مقيد. كمان لازم إذن الإشعارات والمنبهات الدقيقة يكونوا مسموحين.</div>' +
       '<div class="set-card"><div class="set-row"><div><div class="t">تجربة الأذان</div><div class="s">بيشغّل المؤذن المختار دلوقتي</div></div>' +
         '<button class="set-btn ghost" id="btnTest">تشغيل</button></div></div>' +
+      (NATIVE && NATIVE.getWirdJson ? wirdCardHtml() : '') +
       '<details class="set-credit"><summary>مصادر الأذان ورخصه</summary>' +
         '<div>الحرم المكي — Seyfula Islam، رخصة CC BY 3.0، ويكيميديا كومنز</div>' +
         '<div>عبد الناصر حَرَّك (مصر) — أرشيف الإنترنت، علامة الملكية العامة 1.0</div>' +
@@ -2338,6 +2432,7 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
     body.querySelector("#btnBatt").onclick = () => { NATIVE.openBattery(); setTimeout(() => paintStatus(status()), 800); };
     body.querySelector("#btnTest").onclick = () => { NATIVE.testAdhan(); };
     paintStatus(status());
+    wireWird();
   }
 
   window.mushafSettingsChanged = () => { if (page.classList.contains("open")) render(); };
