@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الاتجاه الثاني — الرف</title>
+<style>
+  :root{--bg:#07211a;--bg2:#04140f;--card:#0e2a21;--ink:#f1ead9;--green:#c9a961;--gold:#c8a25b;--line:#1f3a2e}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#0d3327,var(--bg2));color:var(--ink);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;padding:20px 0 92px;max-width:430px;margin-inline:auto;min-height:100vh}
+  header{padding:0 18px;display:flex;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-family:"Amiri Quran","Traditional Arabic",serif;font-size:1.5rem;color:var(--green);font-weight:400}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.72rem;color:#cfc3a5}
+  .field{margin:18px 18px 8px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.03)}
+  .field span{color:var(--gold)}
+  .field input{all:unset;flex:1;font-size:.9rem;color:#e8dfc9}
+  .label{padding:0 20px;margin:22px 0 10px;font-size:.72rem;letter-spacing:.14em;color:#8ea79a}
+  .shelf{display:flex;gap:12px;overflow:auto;padding:0 18px 6px;scroll-snap-type:x mandatory}
+  .book{scroll-snap-align:start;flex:0 0 132px;height:190px;border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);background:linear-gradient(170deg,#12463a,#0b2a21);position:relative;overflow:hidden}
+  .book::before{content:"";position:absolute;inset-inline-end:-30px;bottom:-30px;width:100px;height:100px;border-radius:50%;border:1px solid rgba(201,169,97,.35)}
+  .book.now{background:linear-gradient(170deg,#c9a961,#8f6d22);color:#10231b;border-color:transparent}
+  .book b{font-family:"Amiri Quran","Traditional Arabic",serif;font-size:1.15rem;font-weight:400}
+  .book small{font-size:.66rem;opacity:.75}
+  .book .pg{font-size:.66rem;opacity:.8}
+  .chips{display:flex;gap:8px;padding:0 18px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:.78rem;color:#dcd2ba}
+  .chip.on{background:rgba(201,169,97,.15);border-color:var(--gold);color:var(--gold)}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-top:1px solid rgba(31,58,46,.7);margin-top:18px}
+  .row div{display:flex;flex-direction:column;gap:3px}
+  .row b{font-size:.92rem;font-weight:400}
+  .row small{font-size:.7rem;color:#8ea79a}
+  .row .go{width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:.8rem}
+  nav{position:fixed;bottom:0;inset-inline:0;background:rgba(7,33,26,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 6px calc(12px + env(safe-area-inset-bottom))}
+  nav a{font-size:.66rem;color:#7e958a;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+  nav a.on{color:var(--gold)}
+  nav .dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5}
+  nav a.on .dot{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>المصحف</h1>
+  <div class="pill">ورد النهاردة · ٤ / ١٠</div>
+</header>
+
+<div class="field"><span>⌕</span><input placeholder="ابحث في نص القرآن" readonly></div>
+
+<div class="label">كمّل من هنا</div>
+<div class="shelf">
+  <div class="book now"><b>الكهف</b><small>الجزء ١٥</small><span class="pg">صفحة ٢٩٦</span></div>
+  <div class="book"><b>مريم</b><small>الجزء ١٦</small><span class="pg">صفحة ٣٠٦</span></div>
+  <div class="book"><b>طه</b><small>الجزء ١٦</small><span class="pg">صفحة ٣١٢</span></div>
+</div>
+
+<div class="label">الأجزاء</div>
+<div class="chips">
+  <div class="chip on">١٥</div><div class="chip">١٦</div><div class="chip">١٧</div><div class="chip">١٨</div><div class="chip">١٩</div>
+</div>
+
+<div class="row"><div><b>وردك النهاردة</b><small>٤ صفحات من ١٠ · سلسلة ٦ أيام</small></div><span class="go">›</span></div>
+<div class="row"><div><b>علاماتك</b><small>٣ آيات محفوظة</small></div><span class="go">›</span></div>
+
+<nav>
+  <a class="on"><span class="dot"></span>الرئيسية</a>
+  <a><span class="dot"></span>المصحف</a>
+  <a><span class="dot"></span>بحث</a>
+  <a><span class="dot"></span>الورد</a>
+</nav>
+</body>
+</html>
