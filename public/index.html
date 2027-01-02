@@ -497,6 +497,8 @@ async function openSurah(c) {
 async function openPage(p, focusKey) {
   page = Math.min(Math.max(1, Number(p) || 1), TOTAL_PAGES);
   try { localStorage.setItem("lastPage", page); } catch {}
+  // في تطبيق الأندرويد: نبلّغ الجافا بآخر صفحة عشان الودجت وتنبيه الورد
+  try { if (window.MushafNative && window.MushafNative.setLastPage) window.MushafNative.setLastPage(page); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
   document.body.classList.toggle("mushaf-trial", !!window.USE_WORD_PAGE);
   document.documentElement.classList.toggle("mp-lock", !!window.USE_WORD_PAGE);
