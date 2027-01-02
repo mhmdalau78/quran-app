@@ -241,6 +241,7 @@ details.set-credit[open] summary{margin-bottom:6px}
 .pcard .pnow{font-size:.6rem;background:var(--gold);color:var(--card);border-radius:999px;padding:3px 8px}
 .pcard .ptime{font-size:2rem;font-weight:700;line-height:1.2;margin:4px 0 2px;color:var(--ink);white-space:nowrap}
 .pcard .ptime span{display:inline;margin-inline-start:4px}
+.pcard .ptime b{font-weight:700}
 .pcard .ptime span{font-size:.95rem;font-weight:400;color:var(--gold);margin-inline-start:6px}
 .pcard .pnext{font-size:.74rem;color:var(--green);opacity:.85}
 .pcard .pnext b{color:var(--gold);font-weight:400}
@@ -1838,7 +1839,7 @@ const fmtClock = (h) => {
   if (mm === 60) { hh += 1; mm = 0; }
   const suffix = hh >= 12 ? "م" : "ص";
   let h12 = hh % 12; if (h12 === 0) h12 = 12;
-  return h12.toLocaleString("ar-EG") + ":" + String(mm).padStart(2, "0").replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) + "<span>" + suffix + "</span>";
+  return h12.toLocaleString("ar-EG") + ":" + String(mm).padStart(2, "0").replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) + "\u00A0" + suffix;
 };
 
 function nativePrayerData() {
@@ -1885,7 +1886,7 @@ function renderPrayerCard() {
   $("pcName").textContent = names[nextIdx] || PRAY_NAMES[nextIdx];
   $("pcNow").hidden = !isNow;
   $("pcNow").textContent = "الآن";
-  $("pcTime").innerHTML = fmtClock(nextH);
+  $("pcTime").textContent = fmtClock(nextH);
   let txt = "";
   if (minsTo != null) {
     const hh = Math.floor(minsTo / 60), mm = minsTo % 60;
