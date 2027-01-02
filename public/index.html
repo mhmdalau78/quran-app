@@ -214,7 +214,7 @@ details.set-credit{background:var(--bg2);border:1px solid var(--line);border-rad
 details.set-credit summary{cursor:pointer;text-align:center;opacity:.9}
 details.set-credit[open] summary{margin-bottom:6px}
 /* ===== وضع الحفظ + البحث في نص المصحف ===== */
-#mushaf.mz .mzw{filter:blur(.06em);opacity:.26;transition:filter .18s ease,opacity .18s ease}
+#mushaf.mz .mzw{filter:blur(.10em);opacity:0;transition:filter .18s ease,opacity .18s ease}
 #mushaf.mz .mzw.shown{filter:none;opacity:1}
 #mushaf .mzw.on{background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:.18em}
 #mzFab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));inset-inline-end:16px;width:52px;height:52px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--green);font-family:Tajawal,sans-serif;font-size:.8rem;font-weight:700;line-height:1.1;text-align:center;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:55;cursor:pointer;padding:0}
@@ -1098,6 +1098,15 @@ function stopVerse() { vq.on = false; clearHl(); }
 
 // تكرار آية واحدة كام مرة (لوضع الحفظ)
 let repJob = 0;
+// الموبايل بيمنع الصوت لو التشغيل جاي بعد انتظار شبكة: بنفتح المشغل من أول لمسة
+function unlockAudio() {
+  const a = $("audio");
+  if (!a || a.dataset.unlocked) return;
+  a.dataset.unlocked = "1";
+  try { const p = a.play(); if (p && p.catch) p.catch(() => {}); a.pause(); } catch {}
+}
+document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
 async function repeatVerse(key, times) {
   stopVerse();
   const rid = $("reciter").value;
@@ -1117,6 +1126,7 @@ async function repeatVerse(key, times) {
   a.addEventListener("ended", step);
   a.src = local || url;
   try { await a.play(); } catch {}
+  setTimeout(() => { if (job === repJob && a.paused) { try { a.play().catch(() => {}); } catch {} } }, 350);
   hlVerse(key);
 }
 
