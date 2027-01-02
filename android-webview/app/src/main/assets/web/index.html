@@ -239,6 +239,16 @@ details.set-credit[open] summary{margin-bottom:6px}
 .adh.done{border-color:color-mix(in srgb,var(--gold) 60%,transparent);background:color-mix(in srgb,var(--gold) 8%,var(--card))}
 .confetti{position:fixed;z-index:120;font-size:15px;pointer-events:none;animation:conf 1.25s ease-out forwards}
 @keyframes conf{0%{transform:translate(0,0) scale(.5);opacity:0}18%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(150deg);opacity:0}}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 10px}
+.topbar .dt{display:flex;flex-direction:column;gap:2px}
+.topbar .d{font-size:.72rem;color:var(--gold);opacity:.9}
+.topbar .tm{font-size:1.5rem;font-weight:700;color:var(--green);line-height:1.1}
+.topbar .wx{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:7px 12px;font-size:.78rem;color:var(--green)}
+.topbar .wx b{font-weight:700}
+#wirdCard .bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:9px}
+#wirdCard .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s ease}
+#dhikrCard{background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 9%,var(--card)),var(--card))}
+#dhikrCard p{margin:0;font-family:"Amiri Quran Local","Amiri Quran",serif;font-size:1.12rem;line-height:2;color:var(--ink);text-align:center}
 /* ===== الواجهة الجديدة: كارت الصلاة، المتكررات، الشريط السفلي ===== */
 #home{padding-bottom:8px}
 .pcard{position:relative;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 10%,var(--card)),var(--card));overflow:hidden;margin:6px 0 4px}
@@ -282,6 +292,10 @@ body.home-view{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
   <div id="setBody"></div>
 </div>
 <section id="home">
+<div class="topbar" id="topBar">
+  <div class="dt"><span class="d" id="tbDate">—</span><span class="tm" id="tbTime">—</span></div>
+  <div class="wx" id="tbWx" hidden><span id="tbWxIcon">☀️</span><span><b id="tbWxTemp">—</b> · <span id="tbWxCity">الإسكندرية</span></span></div>
+</div>
 <div class="pcard" id="prayerCard" hidden>
   <div class="prow"><div class="pname"><span class="pdot"></span><span id="pcName">المغرب</span></div><span class="pnow" id="pcNow">الآن</span></div>
   <div class="ptime" id="pcTime">٥:٠٨<span>م</span></div>
@@ -296,6 +310,14 @@ body.home-view{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 <div class="set-card" id="prayTodo">
   <div class="set-col"><div class="t">مواقيت النهارده</div><div class="s">علّم على كل صلاة صليتها</div></div>
   <div id="prayTodoRows"></div>
+</div>
+<div class="set-card" id="wirdCard" hidden>
+  <div class="set-col"><div class="t">ورد اليوم</div><div class="s" id="wirdSub">—</div></div>
+  <div class="bar"><i id="wirdBar"></i></div>
+</div>
+<div class="set-card" id="dhikrCard" hidden>
+  <div class="set-col"><div class="t">ذكر كريم</div><div class="s">بيتغير كل مرة تفتح التطبيق</div></div>
+  <p id="dhikrText">—</p>
 </div>
 <button id="install" hidden>ثبّت التطبيق على الموبايل</button>
 </section>
@@ -1878,6 +1900,82 @@ function nativePrayerData() {
   return null;
 }
 
+const DHIKR_LIST = [
+  "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيم",
+  "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِير",
+  "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+  "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّد",
+  "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَر",
+  "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+  "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيم",
+  "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ"
+];
+const WX_CODES = { 0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️", 45: "🌫️", 48: "🌫️", 51: "🌦️", 53: "🌦️", 55: "🌧️", 61: "🌧️", 63: "🌧️", 65: "🌧️", 71: "🌨️", 80: "🌦️", 81: "🌧️", 82: "⛈️", 95: "⛈️", 96: "⛈️", 99: "⛈️" };
+
+function paintTopBar() {
+  const dEl = $("tbDate"), tEl = $("tbTime");
+  if (!dEl || !tEl) return;
+  const now = new Date();
+  const days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  dEl.textContent = days[now.getDay()] + " " + arDigits(now.getDate()) + " " + months[now.getMonth()];
+  let hh = now.getHours(), mm = now.getMinutes();
+  const suf = hh >= 12 ? "م" : "ص";
+  let h12 = hh % 12; if (h12 === 0) h12 = 12;
+  tEl.textContent = arDigits(h12) + ":" + arDigits(String(mm).padStart(2, "0")) + " " + suf;
+}
+
+async function paintWeather() {
+  const box = $("tbWx");
+  if (!box) return;
+  try {
+    const key = "wx-" + new Date().toISOString().slice(0, 13);
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch {}
+    let data = cached;
+    if (!data) {
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + PRAY_CITY.lat + "&longitude=" + PRAY_CITY.lng + "&current=temperature_2m,weather_code&timezone=auto", { cache: "no-store" });
+      if (!r.ok) throw new Error("wx");
+      const j = await r.json();
+      data = { t: Math.round(j.current.temperature_2m), c: j.current.weather_code };
+      try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
+    }
+    $("tbWxTemp").textContent = arDigits(data.t) + "°";
+    $("tbWxIcon").textContent = WX_CODES[data.c] || "🌡️";
+    $("tbWxCity").textContent = PRAY_CITY.name;
+    box.hidden = false;
+  } catch (e) { box.hidden = true; }
+}
+
+function paintWird() {
+  const card = $("wirdCard"), sub = $("wirdSub"), bar = $("wirdBar");
+  if (!card) return;
+  let w = null;
+  try { if (window.MushafNative && window.MushafNative.getWirdJson) w = JSON.parse(window.MushafNative.getWirdJson() || "{}"); } catch {}
+  if (!w || !w.target) { card.hidden = true; return; }
+  const target = Number(w.target) || 3;
+  const today = Number(w.todayPages) || 0;
+  const streak = Number(w.streak) || 0;
+  sub.textContent = arDigits(Math.min(today, target)) + " من " + arDigits(target) + " صفحة" + (streak > 1 ? " · " + arDigits(streak) + " أيام متتالية" : "");
+  bar.style.width = Math.min(100, Math.round(today / target * 100)) + "%";
+  card.hidden = false;
+}
+
+function paintDhikr() {
+  const card = $("dhikrCard"), t = $("dhikrText");
+  if (!card || !t) return;
+  const i = Math.floor(Math.random() * DHIKR_LIST.length);
+  t.textContent = DHIKR_LIST[i];
+  card.hidden = false;
+}
+
+function paintHomeTop() {
+  paintTopBar();
+  paintWird();
+  paintDhikr();
+  paintWeather();
+}
+
 function prayedKey() { const d = new Date(); return "prayed-" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 function prayedSet() { try { return new Set(JSON.parse(localStorage.getItem(prayedKey()) || "[]")); } catch { return new Set(); } }
 function savePrayed(set) { try { localStorage.setItem(prayedKey(), JSON.stringify([...set])); } catch {} }
@@ -2083,7 +2181,7 @@ function navTo(which) {
     document.body.classList.remove("mushaf-trial");
     document.body.classList.add("home-view");
     scrollTo(0, 0);
-    renderPrayerCard(); renderRecent();
+    renderPrayerCard(); renderRecent(); paintHomeTop();
     return;
   }
   if (which === "read") {
@@ -2324,7 +2422,7 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
     let tab = "surah";
     try { tab = localStorage.getItem("homeTab") || "surah"; } catch {}
     showTab(tab);
-    paintNav(); renderPrayerCard(); renderRecent();
+    paintNav(); renderPrayerCard(); renderRecent(); paintHomeTop();
     try { if ($("install")) $("home").appendChild($("install")); } catch {}
     try { const f=document.querySelector("footer"); if (f && f.parentNode) f.parentNode.insertBefore($("azkarView"), f); } catch {}
     let lastPage = 0;
