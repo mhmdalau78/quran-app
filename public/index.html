@@ -853,6 +853,11 @@ async function loadPage(focusKey) {
       prefetchFonts(page - 1);
       prefetchFonts(page + 2);
       loadAudio();
+      if (focusKey) {
+        if (MZ.on) mzSetVerse(focusKey, true);
+        hlVerse(focusKey);
+        setTimeout(clearHl, 3000);
+      }
       return;
     }
     let shown = null;
