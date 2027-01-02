@@ -2018,11 +2018,11 @@ function navTo(which) {
     openPage(lp);
     return;
   }
-  if (which === "pray") { $("setPage").classList.add("open"); return; }
+  if (which === "pray") { if (window.openMushafSettings) window.openMushafSettings(); else $("setPage").classList.add("open"); return; }
   if (which === "azkar") { showAzkar(); return; }
 }
 document.querySelectorAll("#bottomNav button").forEach(b => b.onclick = () => navTo(b.dataset.nav));
-$("pcLink").onclick = () => $("setPage").classList.add("open");
+$("pcLink").onclick = () => { if (window.openMushafSettings) window.openMushafSettings(); else $("setPage").classList.add("open"); };
 
 function paintNav() {
   const nav = $("bottomNav");
@@ -2299,6 +2299,7 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
   const NATIVE = window.MushafNative;
 
   const open = () => { page.classList.add("open"); render(); };
+  window.openMushafSettings = open;
   const close = () => page.classList.remove("open");
   btn.onclick = open;
   $("setClose").onclick = close;

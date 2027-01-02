@@ -64,3 +64,5 @@ jobs:
 # trigger: build v3 azkar order fix
 
 # trigger: build v3 settings+counter
+
+# trigger: build v4 settings open fix
