@@ -1883,13 +1883,11 @@ function renderPrayerCard() {
   $("pcNow").hidden = !isNow;
   $("pcNow").textContent = "الآن";
   $("pcTime").innerHTML = fmtClock(nextH);
-  const after = names[(nextIdx + 1) % 6] || PRAY_NAMES[(nextIdx + 1) % 6];
-  const t2 = times[(nextIdx + 1) % 6];
   let txt = "";
   if (minsTo != null) {
     const hh = Math.floor(minsTo / 60), mm = minsTo % 60;
     const left = hh > 0 ? hh + " ساعة و" + mm + " دقيقة" : mm + " دقيقة";
-    txt = after + " بعد <b>" + left.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) + "</b>";
+    txt = "بعد <b>" + left.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) + "</b>";
   }
   $("pcNext").innerHTML = txt + " · " + PRAY_CITY.name;
   card.hidden = false;
