@@ -66,3 +66,5 @@ jobs:
 # trigger: build v3 settings+counter
 
 # trigger: build v4 settings open fix
+
+# trigger: build v5 home split + confetti

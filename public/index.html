@@ -237,6 +237,8 @@ details.set-credit[open] summary{margin-bottom:6px}
 .adh{cursor:pointer;position:relative;transition:background-color .2s ease,border-color .2s ease}
 .adh .cnt{position:absolute;inset-inline-end:12px;bottom:10px;font-size:.68rem;color:var(--gold)}
 .adh.done{border-color:color-mix(in srgb,var(--gold) 60%,transparent);background:color-mix(in srgb,var(--gold) 8%,var(--card))}
+.confetti{position:fixed;z-index:120;font-size:15px;pointer-events:none;animation:conf 1.25s ease-out forwards}
+@keyframes conf{0%{transform:translate(0,0) scale(.5);opacity:0}18%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(150deg);opacity:0}}
 /* ===== الواجهة الجديدة: كارت الصلاة، المتكررات، الشريط السفلي ===== */
 #home{padding-bottom:8px}
 .pcard{position:relative;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 10%,var(--card)),var(--card));overflow:hidden;margin:6px 0 4px}
@@ -291,8 +293,14 @@ body.home-view{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
   <div id="recent"></div>
 </div>
 <button id="resume" hidden></button>
-<input id="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث">
+<div class="set-card" id="prayTodo">
+  <div class="set-col"><div class="t">مواقيت النهارده</div><div class="s">علّم على كل صلاة صليتها</div></div>
+  <div id="prayTodoRows"></div>
+</div>
 <button id="install" hidden>ثبّت التطبيق على الموبايل</button>
+</section>
+<section id="quranView" hidden>
+<input id="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث">
 <div class="tabs" role="tablist">
   <button class="tab on" type="button" role="tab" data-tab="surah" aria-selected="true">السور</button>
   <button class="tab" type="button" role="tab" data-tab="juz" aria-selected="false">الأجزاء</button>
@@ -1858,6 +1866,52 @@ function nativePrayerData() {
   return null;
 }
 
+function prayedKey() { const d = new Date(); return "prayed-" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function prayedSet() { try { return new Set(JSON.parse(localStorage.getItem(prayedKey()) || "[]")); } catch { return new Set(); } }
+function savePrayed(set) { try { localStorage.setItem(prayedKey(), JSON.stringify([...set])); } catch {} }
+
+function prayerTimesNow() {
+  const nat = nativePrayerData();
+  if (nat) {
+    const t = nat.times.map(x => {
+      const m = String(x).match(/(\d{1,2}):(\d{2})\s*([صم]?)/);
+      if (!m) return null;
+      let hh = Number(m[1]) + (m[3] === "م" && Number(m[1]) < 12 ? 12 : 0);
+      if (m[3] === "ص" && Number(m[1]) === 12) hh = 0;
+      return hh + Number(m[2]) / 60;
+    });
+    return { times: t, names: nat.names };
+  }
+  return { times: prayerTimesFor(new Date(), PRAY_CITY.lat, PRAY_CITY.lng), names: PRAY_NAMES };
+}
+
+function renderPrayTodo() {
+  const box = $("prayTodoRows");
+  if (!box) return;
+  const { times, names } = prayerTimesNow();
+  const done = prayedSet();
+  box.replaceChildren(...times.map((t, i) => {
+    const row = document.createElement("div");
+    row.className = "set-row";
+    const left = document.createElement("div");
+    const tt = document.createElement("div"); tt.className = "t"; tt.textContent = names[i] || PRAY_NAMES[i];
+    const ss = document.createElement("div"); ss.className = "s"; ss.textContent = fmtClock(t);
+    left.append(tt, ss);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sw" + (done.has(i) ? " on" : "");
+    b.setAttribute("aria-label", (names[i] || PRAY_NAMES[i]));
+    b.onclick = () => {
+      const d = prayedSet();
+      if (d.has(i)) d.delete(i); else d.add(i);
+      savePrayed(d);
+      b.classList.toggle("on");
+    };
+    row.append(left, b);
+    return row;
+  }));
+}
+
 function renderPrayerCard() {
   const card = $("prayerCard");
   if (!card) return;
@@ -1901,6 +1955,7 @@ function renderPrayerCard() {
   }
   $("pcNext").innerHTML = txt + " · " + PRAY_CITY.name;
   card.hidden = false;
+  renderPrayTodo();
   if (prayTimer) clearInterval(prayTimer);
   prayTimer = setInterval(() => { if (!$("home").hidden) renderPrayerCard(); }, 30000);
 }
@@ -1954,6 +2009,26 @@ function adhTarget(count) {
   if (/عشر/.test(t)) return 10;
   return 0;
 }
+function celebrate(el) {
+  try {
+    const r = el.getBoundingClientRect();
+    const colors = ["#d4af37", "#2e7d5b", "#e0c36a", "#8a6d1f"];
+    const glyphs = ["✦", "✧", "•", "❋"];
+    for (let i = 0; i < 16; i++) {
+      const sp = document.createElement("span");
+      sp.className = "confetti";
+      sp.textContent = glyphs[i % 4];
+      sp.style.left = (r.left + Math.random() * r.width) + "px";
+      sp.style.top = (r.top + r.height * 0.45) + "px";
+      sp.style.color = colors[i % 4];
+      sp.style.setProperty("--dx", (Math.random() * 130 - 65) + "px");
+      sp.style.setProperty("--dy", (-40 - Math.random() * 90) + "px");
+      document.body.append(sp);
+      setTimeout(() => sp.remove(), 1400);
+    }
+  } catch (e) {}
+}
+
 function adhDayKey() { const d = new Date(); return "adh-" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 function adhCounts() { try { return JSON.parse(localStorage.getItem(adhDayKey()) || "{}") || {}; } catch { return {}; } }
 function adhSave(o) { try { localStorage.setItem(adhDayKey(), JSON.stringify(o)); } catch {} }
@@ -1972,7 +2047,7 @@ function renderAdhkarList(box, list, part) {
     const c = document.createElement("span");
     c.className = "cnt";
     const paint = () => {
-      if (target > 1) c.textContent = arDigits(Math.min(done, target)) + " / " + arDigits(target) + (done >= target ? " ✓ تم" : "");
+      if (target > 1) c.textContent = done >= target ? "تم ✓" : arDigits(done) + " من " + arDigits(target);
       else c.textContent = done > 0 ? "تم ✓" : "";
       d.classList.toggle("done", target > 0 && done >= target);
     };
@@ -1982,12 +2057,13 @@ function renderAdhkarList(box, list, part) {
       if (target > 0 && done >= target) { done = 0; }
       else { done += 1; }
       counts[key] = done; adhSave(counts); paint();
+      if (target > 0 && done >= target) celebrate(d);
     };
     return d;
   }));
 }
 async function showAzkar() {
-  $("home").hidden = true; $("reader").hidden = true; $("player").hidden = true;
+  $("home").hidden = true; $("quranView").hidden = true; $("reader").hidden = true; $("player").hidden = true;
   $("azkarView").hidden = false;
   document.body.classList.remove("mushaf-trial");
   scrollTo(0, 0);
@@ -2005,6 +2081,7 @@ function navTo(which) {
   document.querySelectorAll("#bottomNav button").forEach(b => b.classList.toggle("on", b.dataset.nav === which));
   if (which === "home") {
     $("azkarView").hidden = true;
+    $("quranView").hidden = true;
     $("home").hidden = false; $("reader").hidden = true; $("player").hidden = true;
     document.body.classList.remove("mushaf-trial");
     document.body.classList.add("home-view");
@@ -2014,8 +2091,13 @@ function navTo(which) {
   }
   if (which === "read") {
     $("azkarView").hidden = true;
-    let lp = 1; try { lp = Number(localStorage.getItem("lastPage")) || 1; } catch {}
-    openPage(lp);
+    $("home").hidden = true;
+    $("quranView").hidden = false;
+    $("reader").hidden = true;
+    $("player").hidden = true;
+    document.body.classList.remove("mushaf-trial");
+    document.body.classList.add("home-view");
+    scrollTo(0, 0);
     return;
   }
   if (which === "pray") { if (window.openMushafSettings) window.openMushafSettings(); else $("setPage").classList.add("open"); return; }
@@ -2225,7 +2307,7 @@ $("fab").onclick = () => setPlayerOpen(true);
 $("dlBtn").onclick = downloadSurah;
 $("dlListBtn").onclick = () => { $("dlPanel").hidden = !$("dlPanel").hidden; renderDl(); };
 renderDl();
-$("back").onclick = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch {} document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; $("mzFab").hidden = true; $("mzBar").hidden = true; $("mzBar").classList.remove("on"); document.body.classList.remove("player-open"); $("home").hidden = false; $("azkarView").hidden = true; document.body.classList.add("home-view"); paintNav(); renderPrayerCard(); renderRecent(); };
+$("back").onclick = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch {} document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; $("mzFab").hidden = true; $("mzBar").hidden = true; $("mzBar").classList.remove("on"); document.body.classList.remove("player-open"); $("home").hidden = true; $("quranView").hidden = false; $("azkarView").hidden = true; document.body.classList.add("home-view"); paintNav(); renderPrayerCard(); renderRecent(); };
 
 (async () => {
   try {
