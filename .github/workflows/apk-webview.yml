@@ -24,6 +24,19 @@ jobs:
           sdkmanager "platforms;android-36" > /dev/null 2>&1 || true
           sdkmanager --list_installed 2>/dev/null | head -20
 
+      - name: Bundle fonts (page fonts + UI fonts, not kept in git)
+        run: |
+          DST=android-webview/app/src/main/assets/web/fonts
+          mkdir -p "$DST"
+          cp public/fonts/* "$DST"/ 2>/dev/null || true
+          cd "$DST"
+          seq 1 604 | xargs -P 12 -I{} sh -c 'curl -s -f --max-time 30 -o "p{}.woff2" "https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p{}.woff2" || echo "missing p{}"'
+          curl -s -f --max-time 30 -o uthmanic.woff2 https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2 || true
+          curl -s -f --max-time 30 -o sura_names.woff2 https://verses.quran.foundation/fonts/quran/surah-names/v1/sura_names.woff2 || true
+          echo "font files: $(ls | wc -l)"
+          du -sh .
+          test -f p1.woff2
+
       - name: Build signed APK
         working-directory: android-webview
         env:
