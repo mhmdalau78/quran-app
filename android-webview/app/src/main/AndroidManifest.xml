@@ -45,6 +45,42 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".wird.WirdAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="${applicationId}.ACTION_WIRD_ALARM" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".wird.AdhkarAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="${applicationId}.ACTION_ADHKAR_ALARM" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".wird.WirdBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".wird.WirdWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/wird_widget_info" />
+        </receiver>
+
         <service
             android:name=".AdhanService"
             android:exported="false"
