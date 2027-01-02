@@ -21,6 +21,11 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.JavascriptInterface;
+import com.mhmdalau.mushaf.wird.WirdBridge;
+import com.mhmdalau.mushaf.wird.WirdNotifier;
+import com.mhmdalau.mushaf.wird.WirdScheduler;
+import com.mhmdalau.mushaf.wird.AdhkarNotifier;
+import com.mhmdalau.mushaf.wird.AdhkarScheduler;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -95,6 +100,12 @@ public class MainActivity extends Activity {
 
         // جسر بين صفحة الإعدادات وبين أندرويد (إشعارات الصلاة)
         web.addJavascriptInterface(new Bridge(), "MushafNative");
+
+        // تنبيهات الورد والأذكار: قنوات + جدولة يومية
+        try { WirdNotifier.ensureChannel(this); } catch (Throwable ignored) {}
+        try { WirdScheduler.scheduleDaily(this); } catch (Throwable ignored) {}
+        try { AdhkarNotifier.ensureChannel(this); } catch (Throwable ignored) {}
+        try { AdhkarScheduler.scheduleAll(this); } catch (Throwable ignored) {}
 
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -521,6 +532,30 @@ public class MainActivity extends Activity {
 
     // ===== جسر إعدادات إشعارات الصلاة =====
     public class Bridge {
+
+        // ===== الورد اليومي والأذكار (موديول جافا في حزمة wird) =====
+        private final WirdBridge wird = new WirdBridge(MainActivity.this);
+
+        @JavascriptInterface
+        public void setLastPage(int page) { try { wird.setLastPage(page); } catch (Throwable ignored) {} }
+
+        @JavascriptInterface
+        public void setWirdTarget(int pages) { try { wird.setWirdTarget(pages); } catch (Throwable ignored) {} }
+
+        @JavascriptInterface
+        public void setReminderTime(int hour, int minute) { try { wird.setReminderTime(hour, minute); } catch (Throwable ignored) {} }
+
+        @JavascriptInterface
+        public String getWirdJson() { try { return wird.getWirdJson(); } catch (Throwable t) { return "{}"; } }
+
+        @JavascriptInterface
+        public void setAdhkarEnabled(boolean on) { try { wird.setAdhkarEnabled(on); } catch (Throwable ignored) {} }
+
+        @JavascriptInterface
+        public void setAdhkarTimes(int mh, int mm, int eh, int em) { try { wird.setAdhkarTimes(mh, mm, eh, em); } catch (Throwable ignored) {} }
+
+        @JavascriptInterface
+        public String getAdhkarJson() { try { return wird.getAdhkarJson(); } catch (Throwable t) { return "{}"; } }
 
         @JavascriptInterface
         public String settings() {
