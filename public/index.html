@@ -2209,6 +2209,7 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
     showTab(tab);
     paintNav(); renderPrayerCard(); renderRecent();
     try { if ($("install")) $("home").appendChild($("install")); } catch {}
+    try { const f=document.querySelector("footer"); if (f && f.parentNode) f.parentNode.insertBefore($("azkarView"), f); } catch {}
     let lastPage = 0;
     try { lastPage = Number(localStorage.getItem("lastPage")) || 0; } catch {}
     const qp = Number(new URLSearchParams(location.search).get("page") || 0);
