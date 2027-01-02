@@ -213,6 +213,22 @@ footer .attr{opacity:.65}
 details.set-credit{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;text-align:start;line-height:1.9}
 details.set-credit summary{cursor:pointer;text-align:center;opacity:.9}
 details.set-credit[open] summary{margin-bottom:6px}
+/* ===== وضع الحفظ + البحث في نص المصحف ===== */
+#mushaf.mz .mzw{filter:blur(.10em);opacity:0;transition:filter .18s ease,opacity .18s ease}
+#mushaf.mz .mzw.shown{filter:none;opacity:1}
+#mushaf .mzw.on{background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:.18em}
+#mzFab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));inset-inline-end:16px;width:52px;height:52px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--green);font-family:Tajawal,sans-serif;font-size:.8rem;font-weight:700;line-height:1.1;text-align:center;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:55;cursor:pointer;padding:0}
+#mzFab.on{background:var(--green);color:var(--card);border-color:var(--green)}
+#mzBar{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom,0px));inset-inline-end:16px;z-index:55;display:flex;flex-direction:column;gap:8px;font-family:Tajawal,sans-serif}
+#mzBar.on{display:flex}
+#mzBar button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:.8rem;color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.16);cursor:pointer;font-family:inherit}
+#searchList .row{display:block;text-align:right}
+#searchList .row .where{display:block;font-size:.8rem;color:var(--green);opacity:.85}
+#searchList .row .txt{display:block;font-family:"Amiri Quran Local","Amiri Quran","KFGQPC HAFS",serif;font-size:1.05rem;line-height:1.9;margin-top:4px}
+#searchList .row .txt b{color:var(--gold);font-weight:700}
+#searchList .empty{opacity:.75;font-size:.9rem;padding:10px 2px;font-family:Tajawal,sans-serif}
+#mzToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:90;background:var(--ink);color:var(--bg);font-family:Tajawal,sans-serif;font-size:.85rem;line-height:1.6;padding:10px 16px;border-radius:12px;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+#mzToast.on{opacity:.95;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -231,11 +247,13 @@ details.set-credit[open] summary{margin-bottom:6px}
   <button class="tab on" type="button" role="tab" data-tab="surah" aria-selected="true">السور</button>
   <button class="tab" type="button" role="tab" data-tab="juz" aria-selected="false">الأجزاء</button>
   <button class="tab" type="button" role="tab" data-tab="marks" aria-selected="false">العلامات</button>
+  <button class="tab" type="button" role="tab" data-tab="search" aria-selected="false">بحث</button>
 </div>
 <div id="list"></div>
 <button id="trialLink" type="button">معاينة صفحة المصحف (تجربة)</button>
 <div id="juzList" hidden></div>
 <div id="marksList" hidden></div>
+<div id="searchList" hidden></div>
 </section>
 <section id="reader" hidden>
 <button id="back">كل السور</button>
@@ -267,6 +285,8 @@ details.set-credit[open] summary{margin-bottom:6px}
 <audio id="audio" controls preload="none"></audio>
 </div>
 <button id="fab" type="button" hidden aria-label="فتح المشغّل"></button>
+<button id="mzFab" type="button" hidden aria-label="وضع الحفظ">حفظ</button>
+<div id="mzBar" hidden><button id="mzReveal" type="button">كشف الصفحة</button><button id="mzHide" type="button">إخفاء</button></div>
 <script>
 const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
@@ -435,14 +455,16 @@ function drawJuz() {
 }
 
 function showTab(name) {
-  const tabs = { surah: $("list"), juz: $("juzList"), marks: $("marksList") };
+  const tabs = { surah: $("list"), juz: $("juzList"), marks: $("marksList"), search: $("searchList") };
   document.querySelectorAll(".tab").forEach(t => {
     const on = t.dataset.tab === name;
     t.classList.toggle("on", on);
     t.setAttribute("aria-selected", on ? "true" : "false");
   });
   for (const k in tabs) if (tabs[k]) tabs[k].hidden = k !== name;
-  $("search").hidden = name !== "surah";
+  $("search").hidden = !(name === "surah" || name === "search");
+  $("search").placeholder = name === "search" ? "ابحث في نص القرآن" : "ابحث باسم السورة أو رقمها";
+  if (name === "search") drawSearch();
   try { localStorage.setItem("homeTab", name); } catch {}
 }
 
@@ -477,6 +499,8 @@ async function openSurah(c) {
 async function openPage(p, focusKey) {
   page = Math.min(Math.max(1, Number(p) || 1), TOTAL_PAGES);
   try { localStorage.setItem("lastPage", page); } catch {}
+  // في تطبيق الأندرويد: نبلّغ الجافا بآخر صفحة عشان الودجت وتنبيه الورد
+  try { if (window.MushafNative && window.MushafNative.setLastPage) window.MushafNative.setLastPage(page); } catch {}
   $("home").hidden = true; $("reader").hidden = false; $("player").hidden = false;
   document.body.classList.toggle("mushaf-trial", !!window.USE_WORD_PAGE);
   document.documentElement.classList.toggle("mp-lock", !!window.USE_WORD_PAGE);
@@ -488,6 +512,7 @@ async function openPage(p, focusKey) {
   scrollTo(0, 0);
   try { history.replaceState(null, "", "#p" + page); } catch {}
   await loadPage(focusKey);
+  mzPaint();
 }
 
 // ===== صفحة مصحف حقيقية: خطوط QCF V2 وكلمات بسطرها =====
@@ -666,12 +691,15 @@ async function renderWordsPage(d, wanted) {
           sp.className = "mp-end";
           sp.append(rosetteMarker(Number(w.vn).toLocaleString("ar-EG")));
           sp.style.cursor = "pointer";
-          sp.onclick = () => openVerseSheet(w.key);
+          sp.dataset.k = w.key;
+          sp.onclick = () => mzTap(w.key);
         } else {
           sp.style.fontFamily = "p" + wanted;
           sp.textContent = w.code_v2 || w.code_v1 || "";
           sp.style.cursor = "pointer";
-          sp.onclick = () => openVerseSheet(w.key);
+          sp.dataset.k = w.key;
+          sp.classList.add("mzw");
+          sp.onclick = () => mzTap(w.key);
         }
         row.append(sp);
       }
@@ -829,6 +857,11 @@ async function loadPage(focusKey) {
       prefetchFonts(page - 1);
       prefetchFonts(page + 2);
       loadAudio();
+      if (focusKey) {
+        if (MZ.on) mzSetVerse(focusKey, true);
+        hlVerse(focusKey);
+        setTimeout(clearHl, 3000);
+      }
       return;
     }
     let shown = null;
@@ -854,10 +887,14 @@ async function loadPage(focusKey) {
       wrap.className = "v";
       wrap.dataset.v = v.verse_number;
       wrap.dataset.k = v.verse_key;
+      wrap.classList.add("mzw");
       const n = verseMarker(Number(v.verse_number).toLocaleString("ar-EG"));
       wrap.append(v.text_uthmani, n);
       if (s && isMarked(s.id, v.verse_number)) wrap.classList.add("marked");
-      wrap.onclick = () => s && openSheet(wrap, s, v);
+      wrap.onclick = () => {
+        if (MZ.on && !wrap.classList.contains("shown")) { wrap.classList.add("shown"); return; }
+        s && openSheet(wrap, s, v);
+      };
       box.append(wrap);
     }
     const first = verses[0] || {};
@@ -999,11 +1036,12 @@ async function verseUrl(rid, key) {
 let vq = { on: false, keys: [], i: 0, chapter: 0, rid: "" };
 let verseStarting = false;
 
-function clearHl() { document.querySelectorAll("#mushaf .v.on").forEach(e => e.classList.remove("on")); }
+function clearHl() { document.querySelectorAll("#mushaf .v.on, #mushaf .mzw.on").forEach(e => e.classList.remove("on")); }
 function hlVerse(key) {
   clearHl();
-  const el = document.querySelector(`#mushaf .v[data-k="${key}"]`);
-  if (el) { el.classList.add("on"); el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  const els = document.querySelectorAll(`#mushaf .v[data-k="${key}"], #mushaf .mzw[data-k="${key}"]`);
+  els.forEach(e => e.classList.add("on"));
+  if (els[0]) els[0].scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
 async function jumpToVersePage(key) {
@@ -1030,8 +1068,9 @@ async function cacheVerse(url) {
 // التشغيل بيبدأ من الآية اللي فوق الصفحة اللي هو واقف عليها
 async function startVersePlayback(startKey) {
   const s = surahOf(startKey) || current;
-  const rid = $("reciter").value;
-  if (!s || !rid) return false;
+  if (!s) return false;
+  const rid = await ensureReciters();
+  if (!rid) { toast("محتاج نت عشان صوت التلاوة. جرّب تاني بعد شوية."); return false; }
   const count = Number(s.verses_count || (s.verses && s.verses.length) || 0);
   if (!count) return false;
   const keys = Array.from({ length: count }, (_, n) => s.id + ":" + (n + 1));
@@ -1062,6 +1101,63 @@ async function playVerseAt(i) {
 
 function stopVerse() { vq.on = false; clearHl(); }
 
+// تكرار آية واحدة كام مرة (لوضع الحفظ)
+let repJob = 0;
+function toast(t) {
+  let el = document.getElementById("mzToast");
+  if (!el) { el = document.createElement("div"); el.id = "mzToast"; document.body.append(el); }
+  el.textContent = t;
+  el.classList.add("on");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("on"), 3600);
+}
+// لو قايمة القرّاء فاضية (الشبكة قطعت وقت التحميل) بنجيبها وقت الطلب، وبعدها قايمة احتياطية
+const FALLBACK_RECITERS = [[4, "أبو بكر الشاطرى"], [19, "أحمد العجمي"], [160, "بندر بليلة"], [161, "خليفة الطنيجي"], [13, "سعد الغامدي"], [10, "سعود الشريم"]];
+async function ensureReciters() {
+  const sel = $("reciter");
+  if (sel.options.length && sel.value) return sel.value;
+  try {
+    const d = await api("type=reciters", true);
+    if (d && d.reciters && d.reciters.length) {
+      sel.replaceChildren(...d.reciters.map(r => new Option(r.arabic_name || (r.translated_name && r.translated_name.name) || r.name, r.id)));
+    }
+  } catch {}
+  if (!sel.options.length) sel.replaceChildren(...FALLBACK_RECITERS.map(([id, n]) => new Option(n, id)));
+  return sel.value;
+}
+// الموبايل بيمنع الصوت لو التشغيل جاي بعد انتظار شبكة: بنفتح المشغل من أول لمسة
+function unlockAudio() {
+  const a = $("audio");
+  if (!a || a.dataset.unlocked) return;
+  a.dataset.unlocked = "1";
+  try { const p = a.play(); if (p && p.catch) p.catch(() => {}); a.pause(); } catch {}
+}
+document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
+async function repeatVerse(key, times) {
+  stopVerse();
+  const rid = await ensureReciters();
+  if (!rid) { toast("محتاج نت عشان صوت التلاوة. جرّب تاني بعد شوية."); return; }
+  const url = await verseUrl(rid, key);
+  if (!url) return;
+  const local = await cachedAudio(url);
+  const a = $("audio");
+  const job = ++repJob;
+  let n = 0;
+  const step = () => {
+    if (job !== repJob) return;
+    n++;
+    if (n >= times) { a.removeEventListener("ended", step); return; }
+    try { a.currentTime = 0; a.play().catch(() => {}); } catch {}
+  };
+  a.addEventListener("ended", step);
+  a.src = local || url;
+  try { await a.play(); } catch {}
+  setTimeout(() => { if (job === repJob && a.paused) { try { a.play().catch(() => {}); } catch {} } }, 350);
+  setTimeout(() => { if (job === repJob && a.paused) toast("الصوت مشتغلش. دوس تاني، أو اتأكد من النت."); }, 1600);
+  hlVerse(key);
+}
+
 $("audio").addEventListener("ended", () => { if (vq.on) playVerseAt(vq.i + 1); });
 $("audio").addEventListener("play", () => {
   if (vq.on || verseStarting) return;
@@ -1076,7 +1172,7 @@ $("audio").addEventListener("play", () => {
 
 // زرار التشغيل: بيبدأ من أول آية في الصفحة اللي هو واقف عليها
 $("playHere").onclick = () => {
-  const el = document.querySelector("#mushaf .v");
+  const el = document.querySelector("#mushaf .v") || document.querySelector("#mushaf .mzw");
   if (!el) return;
   verseStarting = true;
   startVersePlayback(el.dataset.k).finally(() => { verseStarting = false; });
@@ -1378,6 +1474,7 @@ async function openVerseSheet(key) {
   });
   mk("مشاركة كصورة", "", () => { shareVerseImage(ch, { verse_number: vn, verse_key: key, text_uthmani: txt }); });
   mk("▶ تشغيل من هنا", "g", () => { closeVerseSheet(); startVersePlayback(key); });
+  mk("تكرار الآية ٣ مرات", "", () => { closeVerseSheet(); repeatVerse(key, 3); });
   mk("إغلاق", "", closeVerseSheet);
   box.append(head, vt, tf, acts);
   document.body.append(back, box);
@@ -1530,7 +1627,118 @@ async function jump(s, v) {
   await openPage(p || (c.pages ? c.pages[0] : 1), key);
 }
 
-$("search").oninput = drawList;
+// ===== البحث في نص المصحف: كله محلي، من غير أي سيرفر =====
+const normAr = s => String(s || "")
+  .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+  // نشيل الألفات كلها من الطرفين: الرسم العثماني بيكتب ألف "الصابرين" رمز علوي، والإملاء العادي بيكتبها ألف
+  .replace(/[\u0622\u0623\u0625\u0627\u0671]/g, "")
+  .replace(/\u0649/g, "\u064A")
+  .replace(/\u0629/g, "\u0647")
+  .replace(/\u0624/g, "\u0648")
+  .replace(/\u0626/g, "\u064A")
+  .replace(/\s+/g, " ")
+  .trim();
+
+let SEARCH_IDX = null;
+function searchIndex() {
+  if (SEARCH_IDX) return SEARCH_IDX;
+  const rows = [];
+  if (STORE.pages) for (const p in STORE.pages) {
+    for (const v of (STORE.pages[p].v || [])) rows.push({ k: v[0], p: Number(p), t: v[1], n: normAr(v[1]) });
+  }
+  rows.sort((a, b) => {
+    const A = a.k.split(":").map(Number), B = b.k.split(":").map(Number);
+    return A[0] - B[0] || A[1] - B[1];
+  });
+  SEARCH_IDX = rows;
+  return rows;
+}
+const arn = n => Number(n).toLocaleString("ar-EG");
+function markHit(orig, normed, q) {
+  const frag = document.createDocumentFragment();
+  const i = normed.indexOf(q);
+  if (i < 0) { frag.append(orig); return frag; }
+  let map = ""; const pos = [];
+  for (let n = 0; n < orig.length; n++) {
+    const c = normAr(orig[n]);
+    if (!c) continue;
+    map += c;
+    for (let j = 0; j < c.length; j++) pos.push(n);
+  }
+  const a = pos[i], b = pos[Math.min(i + q.length - 1, pos.length - 1)];
+  if (a === undefined || b === undefined) { frag.append(orig); return frag; }
+  frag.append(orig.slice(0, a));
+  const mark = document.createElement("b");
+  mark.textContent = orig.slice(a, b + 1);
+  frag.append(mark, orig.slice(b + 1));
+  return frag;
+}
+function drawSearch() {
+  const box = $("searchList");
+  if (!box) return;
+  const q = normAr($("search").value);
+  const note = t => { const p = document.createElement("p"); p.className = "empty"; p.textContent = t; box.replaceChildren(p); };
+  if (q.length < 2) return note("اكتب كلمتين أو أكتر للبحث في نص القرآن.");
+  if (!STORE.ready) { note("نص المصحف لسه بيتحمّل…"); storeLoad().then(() => { if (!$("searchList").hidden) drawSearch(); }); return; }
+  const hits = [];
+  for (const r of searchIndex()) { if (r.n.includes(q)) { hits.push(r); if (hits.length >= 80) break; } }
+  if (!hits.length) return note("مفيش نتائج للكلمة دي. جرّب كلمة تانية.");
+  box.replaceChildren(...hits.map(r => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "row";
+    const [sid, vn] = r.k.split(":").map(Number);
+    const ch = chapters.find(c => c.id === sid);
+    const where = document.createElement("span");
+    where.className = "where";
+    where.textContent = (ch ? ch.name_arabic : "سورة " + sid) + " · آية " + arn(vn) + " · صفحة " + arn(r.p);
+    const txt = document.createElement("span");
+    txt.className = "txt";
+    txt.append(markHit(r.t, r.n, q));
+    b.append(where, txt);
+    b.onclick = () => openPage(r.p, r.k);
+    return b;
+  }));
+}
+
+// ===== وضع الحفظ: الآيات مخفية وبتتكشف باللمس =====
+let MZ = { on: false };
+try { MZ.on = localStorage.getItem("mz") === "1"; } catch {}
+function mzPaint() {
+  const box = $("mushaf");
+  if (box) box.classList.toggle("mz", MZ.on);
+  const f = $("mzFab"), bar = $("mzBar");
+  if (f) {
+    f.classList.toggle("on", MZ.on);
+    f.textContent = MZ.on ? "حفظ ✓" : "حفظ";
+    f.hidden = $("reader").hidden;
+  }
+  if (bar) { bar.classList.toggle("on", MZ.on); bar.hidden = !MZ.on; }
+}
+function mzToggle() {
+  MZ.on = !MZ.on;
+  try { localStorage.setItem("mz", MZ.on ? "1" : "0"); } catch {}
+  mzPaint();
+}
+function mzSetVerse(key, show) {
+  document.querySelectorAll('#mushaf .mzw[data-k="' + key + '"]').forEach(el => el.classList.toggle("shown", show));
+}
+function mzRevealAll(show) {
+  document.querySelectorAll("#mushaf .mzw").forEach(el => el.classList.toggle("shown", show));
+}
+function mzTap(key) {
+  if (!MZ.on) { openVerseSheet(key); return; }
+  const el = document.querySelector('#mushaf .mzw[data-k="' + key + '"]');
+  if (!el || !el.classList.contains("shown")) { mzSetVerse(key, true); return; }
+  openVerseSheet(key);
+}
+$("mzFab").onclick = mzToggle;
+$("mzReveal").onclick = () => mzRevealAll(true);
+$("mzHide").onclick = () => mzRevealAll(false);
+$("search").oninput = () => {
+  const on = document.querySelector(".tab.on");
+  if (on && on.dataset.tab === "search") drawSearch(); else drawList();
+};
 $("prev").onclick = () => { if (page > 1) openPage(page - 1); };
 $("next").onclick = () => { if (page < TOTAL_PAGES) openPage(page + 1); };
 
@@ -1717,7 +1925,7 @@ $("fab").onclick = () => setPlayerOpen(true);
 $("dlBtn").onclick = downloadSurah;
 $("dlListBtn").onclick = () => { $("dlPanel").hidden = !$("dlPanel").hidden; renderDl(); };
 renderDl();
-$("back").onclick = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch {} document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; document.body.classList.remove("player-open"); $("home").hidden = false; };
+$("back").onclick = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch {} document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; $("mzFab").hidden = true; $("mzBar").hidden = true; $("mzBar").classList.remove("on"); document.body.classList.remove("player-open"); $("home").hidden = false; };
 
 (async () => {
   try {
