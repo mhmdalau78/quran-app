@@ -2,6 +2,9 @@ name: Build Mushaf APK (webview test)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/apk-webview.yml'
 
 jobs:
   apk:
