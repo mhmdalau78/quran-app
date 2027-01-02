@@ -2264,6 +2264,34 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
   } catch { /* من غير نت: القراءة شغالة، والاستماع لما النت يرجع */ }
 })();
 
+// وضع معاينة في المتصفح (?preview=1): يحاكي جسر الأندرويد عشان الشاشات تتشاف من غير موبايل
+(function(){
+  try {
+    const q = new URLSearchParams(location.search);
+    if (!q.has("preview") || window.MushafNative) return;
+    const w = { target: 3, reminderHour: 8, reminderMinute: 0, todayPages: 1, streak: 2, totalPages: 604 };
+    const a = { enabled: true, morningHour: 7, morningMinute: 0, eveningHour: 17, eveningMinute: 0 };
+    window.MushafNative = {
+      settings: () => JSON.stringify({ enabled: true, adhan: true, city: "alex", method: "egas", muezzin: "default",
+        cities: [{ id: "alex", name: "الإسكندرية" }, { id: "cai", name: "القاهرة" }],
+        methods: [{ id: "egas", name: "الهيئة المصرية العامة للمساحة" }],
+        muezzins: [{ id: "default", name: "الافتراضي" }],
+        names: ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"],
+        times: ["٥:٢٠ ص", "٦:٤١ ص", "١٢:٠٤ م", "٢:٤٦ م", "٥:٢٨ م", "٦:٥٨ م"],
+        prayers: [true, false, true, true, true, true] }),
+      status: () => JSON.stringify({ notif: true, exact: true, battery: false }),
+      save: () => {},
+      getWirdJson: () => JSON.stringify(w),
+      getAdhkarJson: () => JSON.stringify(a),
+      setWirdTarget: (v) => { w.target = v; },
+      setReminderTime: (h, m) => { w.reminderHour = h; w.reminderMinute = m; },
+      setAdhkarEnabled: (b) => { a.enabled = b; },
+      setAdhkarTimes: (mh, mm, eh, em) => { a.morningHour = mh; a.morningMinute = mm; a.eveningHour = eh; a.eveningMinute = em; },
+      askNotifications: () => {}, openExactAlarm: () => {}, openBattery: () => {}, testAdhan: () => {}, setLastPage: () => {}
+    };
+  } catch (e) {}
+})();
+
 // ===== الإعدادات وإشعارات الصلاة =====
 (function(){
   const page = $("setPage"), body = $("setBody"), btn = $("setBtn");
