@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الاتجاه الثالث — الورقة</title>
+<style>
+  :root{--paper:#f8f1dd;--bg:#efe7d5;--ink:#1a2a22;--green:#1e4d3b;--gold:#8f6d22;--line:#ddd2b8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;max-width:430px;margin-inline:auto;min-height:100vh;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px}
+  .topbar .t{font-size:.74rem;letter-spacing:.18em;color:var(--gold)}
+  .topbar .ico{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--green);font-size:.9rem}
+  .sheet{flex:1;margin:6px 16px 0;background:var(--paper);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:30px 26px 0;position:relative;box-shadow:0 -14px 40px rgba(30,77,59,.10);display:flex;flex-direction:column;overflow:hidden}
+  .sheet::before,.sheet::after{content:"";position:absolute;inset-inline:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(143,109,34,.45),transparent)}
+  .sheet::before{top:16px}
+  .frame{position:absolute;inset:26px 18px 0;border:1px solid rgba(143,109,34,.22);border-bottom:0;border-radius:18px 18px 0 0;pointer-events:none}
+  .surahname{text-align:center;font-family:"Amiri Quran","Traditional Arabic",serif;font-size:1.55rem;color:var(--green);margin:24px 0 6px;position:relative;z-index:1}
+  .sub{text-align:center;font-size:.72rem;color:#7b8478;letter-spacing:.08em;margin-bottom:26px;position:relative;z-index:1}
+  .basmala{text-align:center;font-family:"Amiri Quran","Traditional Arabic",serif;font-size:1.05rem;color:#2c4034;margin-bottom:18px;position:relative;z-index:1}
+  .body{font-family:"Amiri Quran","Traditional Arabic",serif;font-size:1.18rem;line-height:2.35;text-align:justify;color:#20302a;position:relative;z-index:1}
+  .body .end{display:inline-flex;width:1.5em;height:1.5em;border:1px solid var(--gold);border-radius:50%;align-items:center;justify-content:center;font-family:"Tajawal",sans-serif;font-size:.55em;color:var(--gold);vertical-align:middle;margin:0 .25em}
+  .fade{position:absolute;inset-inline:0;bottom:0;height:120px;background:linear-gradient(180deg,transparent,var(--paper))}
+  .actions{position:relative;z-index:2;display:flex;gap:10px;padding:14px 18px calc(18px + env(safe-area-inset-bottom));background:var(--paper)}
+  .actions button{flex:1;border:1px solid var(--line);background:transparent;border-radius:14px;padding:14px 8px;font-family:inherit;font-size:.82rem;color:var(--green)}
+  .actions button.main{background:var(--green);color:var(--paper);border-color:transparent;font-weight:700}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="ico">≡</div>
+  <div class="t">المصحف</div>
+  <div class="ico">☾</div>
+</div>
+
+<div class="sheet">
+  <div class="frame"></div>
+  <div class="surahname">سُورَةُ يس</div>
+  <div class="sub">مكية · ٨٣ آية · الجزء ٢٢</div>
+  <div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <div class="body">
+    يسٓ <span class="end">١</span> وَالْقُرْآنِ الْحَكِيمِ <span class="end">٢</span> إِنَّكَ لَمِنَ الْمُرْسَلِينَ <span class="end">٣</span> عَلَىٰ صِرَاطٍ مُّسْتَقِيمٍ <span class="end">٤</span> تَنزِيلَ الْعَزِيزِ الرَّحِيمِ <span class="end">٥</span>
+  </div>
+  <div class="fade"></div>
+</div>
+
+<div class="actions">
+  <button>فهرس السور</button>
+  <button>حفظ</button>
+  <button class="main">▶ استماع</button>
+</div>
+</body>
+</html>
