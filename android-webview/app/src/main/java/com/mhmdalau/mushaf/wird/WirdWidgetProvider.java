@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 
+import com.mhmdalau.mushaf.R;
+
 /**
  * Home-screen widget: today's wird progress, last page, and a "continue reading"
  * button that opens the app at the last page (MainActivity reads the
