@@ -1918,7 +1918,11 @@ function paintTopBar() {
   const now = new Date();
   const days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-  dEl.textContent = days[now.getDay()] + " " + arDigits(now.getDate()) + " " + months[now.getMonth()];
+  let hijri = "";
+  try {
+    hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(now).replace(/\s*هـ\s*$/, "");
+  } catch (e) {}
+  dEl.textContent = days[now.getDay()] + " " + arDigits(now.getDate()) + " " + months[now.getMonth()] + (hijri ? " · " + hijri : "");
   let hh = now.getHours(), mm = now.getMinutes();
   const suf = hh >= 12 ? "م" : "ص";
   let h12 = hh % 12; if (h12 === 0) h12 = 12;
