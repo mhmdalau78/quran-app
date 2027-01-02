@@ -2044,7 +2044,7 @@ function renderAdhkarList(box, list, part) {
     const c = document.createElement("span");
     c.className = "cnt";
     const paint = () => {
-      if (target > 1) c.textContent = done >= target ? "تم ✓" : arDigits(done) + " من " + arDigits(target);
+      if (target > 1) c.textContent = done >= target ? "تم ✓" : "باقي " + arDigits(Math.max(0, target - done)) + " من " + arDigits(target);
       else c.textContent = done > 0 ? "تم ✓" : "";
       d.classList.toggle("done", target > 0 && done >= target);
     };
