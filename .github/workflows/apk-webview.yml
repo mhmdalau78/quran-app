@@ -56,3 +56,5 @@ jobs:
         with:
           name: mushaf-test-apk
           path: android-webview/app/build/outputs/apk/release/*.apk
+
+# build trigger: 1.3.0-wird (versionCode 17)

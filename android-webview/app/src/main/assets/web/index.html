@@ -229,6 +229,39 @@ details.set-credit[open] summary{margin-bottom:6px}
 #searchList .empty{opacity:.75;font-size:.9rem;padding:10px 2px;font-family:Tajawal,sans-serif}
 #mzToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:90;background:var(--ink);color:var(--bg);font-family:Tajawal,sans-serif;font-size:.85rem;line-height:1.6;padding:10px 16px;border-radius:12px;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 #mzToast.on{opacity:.95;transform:translate(-50%,0)}
+#install{margin:16px auto 8px;display:block;border:1px dashed color-mix(in srgb,var(--gold) 55%,transparent);background:transparent;color:var(--green);font-family:Tajawal,sans-serif;font-size:.78rem;border-radius:12px;padding:9px 16px;cursor:pointer}
+#install[hidden]{display:none}
+/* ===== الواجهة الجديدة: كارت الصلاة، المتكررات، الشريط السفلي ===== */
+#home{padding-bottom:8px}
+.pcard{position:relative;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 10%,var(--card)),var(--card));overflow:hidden;margin:6px 0 4px}
+.pcard::after{content:"";position:absolute;inset-inline-start:-46px;top:-56px;width:150px;height:150px;border-radius:50%;border:1px solid color-mix(in srgb,var(--gold) 25%,transparent)}
+.pcard .prow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pcard .pname{display:flex;align-items:center;gap:7px;font-size:.95rem;color:var(--ink)}
+.pcard .pdot{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6d98a,#c9a961)}
+.pcard .pnow{font-size:.6rem;background:var(--gold);color:var(--card);border-radius:999px;padding:3px 8px}
+.pcard .ptime{font-size:2rem;font-weight:700;line-height:1.2;margin:4px 0 2px;color:var(--ink);white-space:nowrap}
+.pcard .ptime span{display:inline;margin-inline-start:4px}
+.pcard .ptime span{font-size:.95rem;font-weight:400;color:var(--gold);margin-inline-start:6px}
+.pcard .pnext{font-size:.74rem;color:var(--green);opacity:.85}
+.pcard .pnext b{color:var(--gold);font-weight:400}
+.pcard .plink{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:.76rem;color:var(--green);opacity:.9;cursor:pointer;background:none;border-inline:0;border-bottom:0;width:100%;font-family:inherit;padding-inline:0}
+#recentWrap{margin:14px 0 2px}
+#recentWrap .h{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.08em;color:var(--gold);margin-bottom:8px}
+#recent{display:flex;gap:9px;overflow:auto;padding-bottom:4px}
+.rcard{flex:0 0 auto;min-width:104px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:9px 10px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:start}
+.rcard b{font-family:"Amiri Quran Local","Amiri Quran",serif;font-size:1rem;font-weight:400;color:var(--green)}
+.rcard small{font-size:.64rem;color:var(--gold);opacity:.85}
+#bottomNav{position:fixed;bottom:0;inset-inline:0;z-index:56;background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(9px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(8px)}
+#bottomNav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:Tajawal,sans-serif;font-size:.64rem;color:var(--ink);opacity:.55;cursor:pointer;padding:2px 6px}
+#bottomNav button.on{opacity:1;color:var(--green);font-weight:700}
+#bottomNav .g{width:20px;height:20px;border-radius:7px;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.6rem}
+body.home-view{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+#azkarView{padding-bottom:20px}
+#azkarView h2{font-size:1.05rem;margin:14px 0 8px;color:var(--green);text-align:start}
+.adh{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;margin-bottom:9px}
+.adh p{margin:0;font-family:"Amiri Quran Local","Amiri Quran",serif;font-size:1.02rem;line-height:2;color:var(--ink)}
+.adh .c{display:inline-block;margin-top:8px;font-size:.68rem;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+
 </style>
 </head>
 <body>
@@ -240,6 +273,16 @@ details.set-credit[open] summary{margin-bottom:6px}
   <div id="setBody"></div>
 </div>
 <section id="home">
+<div class="pcard" id="prayerCard" hidden>
+  <div class="prow"><div class="pname"><span class="pdot"></span><span id="pcName">المغرب</span></div><span class="pnow" id="pcNow">الآن</span></div>
+  <div class="ptime" id="pcTime">٥:٠٨<span>م</span></div>
+  <div class="pnext" id="pcNext">العشاء بعد <b>٤٥ دقيقة</b> · الإسكندرية</div>
+  <button class="plink" id="pcLink" type="button"><span>عرض أوقات الصلاة</span><span>←</span></button>
+</div>
+<div id="recentWrap" hidden>
+  <div class="h"><span>المتكررات</span><span>آخر ما قرأت</span></div>
+  <div id="recent"></div>
+</div>
 <button id="resume" hidden></button>
 <input id="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث">
 <button id="install" hidden>ثبّت التطبيق على الموبايل</button>
@@ -269,9 +312,19 @@ details.set-credit[open] summary{margin-bottom:6px}
 <footer>
 <p class="credit" dir="ltr">© <span id="year">2026</span> Mohamed Alaa · design and code</p>
 <p class="attr">النص والتلاوات من Quran Foundation</p>
-<p class="credit" id="appver">الإصدار ١.٠.٢ · بناء ٥</p>
+<p class="credit" id="appver">الإصدار ١.٣.٠ · بناء ١٧</p>
 </footer>
+<section id="azkarView" hidden>
+  <h2>أذكار الصباح</h2><div id="adhMorning"></div>
+  <h2>أذكار المساء</h2><div id="adhEvening"></div>
+</section>
 </main>
+<nav id="bottomNav" hidden>
+  <button type="button" data-nav="home" class="on"><span class="g">◉</span>الرئيسية</button>
+  <button type="button" data-nav="read"><span class="g">▤</span>القرآن</button>
+  <button type="button" data-nav="pray"><span class="g">◔</span>الصلاة</button>
+  <button type="button" data-nav="azkar"><span class="g">✦</span>الأذكار</button>
+</nav>
 <div id="player" hidden>
 <button id="pHandle" type="button" aria-label="طي المشغّل"></button>
 <select id="reciter" aria-label="القارئ"></select>
@@ -513,6 +566,8 @@ async function openPage(p, focusKey) {
   try { history.replaceState(null, "", "#p" + page); } catch {}
   await loadPage(focusKey);
   mzPaint();
+  if ($("bottomNav")) $("bottomNav").hidden = true;
+  document.body.classList.remove("home-view");
 }
 
 // ===== صفحة مصحف حقيقية: خطوط QCF V2 وكلمات بسطرها =====
@@ -1732,6 +1787,212 @@ function mzTap(key) {
   if (!el || !el.classList.contains("shown")) { mzSetVerse(key, true); return; }
   openVerseSheet(key);
 }
+
+// ===== الواجهة الجديدة: مواقيت الصلاة، المتكررات، الشريط السفلي، الأذكار =====
+const PRAY_CITY = { name: "الإسكندرية", lat: 31.2001, lng: 29.9187 };
+const PRAY_NAMES = ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"];
+
+// حساب المواقيت محليًا (طريقة الهيئة المصرية العامة للمساحة: الفجر ١٩.٥°، العشاء ١٧.٥°، العصر ظل ١)
+function prayerTimesFor(date, lat, lng) {
+  const rad = Math.PI / 180, deg = 180 / Math.PI;
+  const jd = Math.floor(date.getTime() / 86400000) + 2440588 - 0.5;
+  const t = (jd - 2451545) / 36525;
+  const L0 = (280.46646 + t * (36000.76983 + t * 0.0003032)) % 360;
+  const M = (357.52911 + t * (35999.05029 - t * 0.0001537)) * rad;
+  const C = Math.sin(M) * (1.914602 - t * (0.004817 + t * 0.000014)) +
+            Math.sin(2 * M) * (0.019993 - t * 0.000101) + Math.sin(3 * M) * 0.000289;
+  const trueLong = L0 + C;
+  const omega = 125.04 - 1934.136 * t;
+  const lambda = trueLong - 0.00569 - 0.00478 * Math.sin(omega * rad);
+  const eps0 = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60;
+  const eps = eps0 + 0.00256 * Math.cos(omega * rad);
+  const dec = Math.asin(Math.sin(eps * rad) * Math.sin(lambda * rad)) * deg;
+  let y = Math.tan(eps * rad / 2); y = y * y;
+  const eqt = 4 * deg * (y * Math.sin(2 * L0 * rad) - 2 * 0.016708634 * Math.sin(M) +
+              4 * 0.016708634 * y * Math.sin(M) * Math.cos(2 * L0 * rad) -
+              0.5 * y * y * Math.sin(4 * L0 * rad) - 1.25 * 0.016708634 * 0.016708634 * Math.sin(2 * M));
+  const tz = -date.getTimezoneOffset() / 60;
+  const dhuhr = 12 + tz - lng / 15 - eqt / 60;
+  const T = (angle) => {
+    const cosH = (-Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(dec * rad)) /
+                 (Math.cos(lat * rad) * Math.cos(dec * rad));
+    if (cosH > 1 || cosH < -1) return null;
+    return Math.acos(cosH) * deg / 15;
+  };
+  const asrAngle = -Math.atan(1 / (1 + Math.tan(Math.abs(lat - dec) * rad))) * deg;
+  const tSunrise = T(0.833), tFajr = T(19.5), tIsha = T(17.5), tAsr = T(asrAngle);
+  return [
+    tFajr ? dhuhr - tFajr : null,
+    tSunrise ? dhuhr - tSunrise : null,
+    dhuhr,
+    tAsr ? dhuhr + tAsr : null,
+    tSunrise ? dhuhr + tSunrise : null,
+    tIsha ? dhuhr + tIsha : null
+  ];
+}
+
+let prayTimer = null;
+const fmtClock = (h) => {
+  if (h == null) return "—";
+  let hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  if (mm === 60) { hh += 1; mm = 0; }
+  const suffix = hh >= 12 ? "م" : "ص";
+  let h12 = hh % 12; if (h12 === 0) h12 = 12;
+  return h12.toLocaleString("ar-EG") + ":" + String(mm).padStart(2, "0").replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) + "<span>" + suffix + "</span>";
+};
+
+function nativePrayerData() {
+  try {
+    if (window.MushafNative && window.MushafNative.settings) {
+      const o = JSON.parse(window.MushafNative.settings() || "{}");
+      if (o && o.times && o.times.length === 6 && o.names) return { times: o.times, names: o.names, native: true };
+    }
+  } catch {}
+  return null;
+}
+
+function renderPrayerCard() {
+  const card = $("prayerCard");
+  if (!card) return;
+  const now = new Date();
+  const nat = nativePrayerData();
+  let times = null, names = PRAY_NAMES;
+  if (nat) {
+    times = nat.times.map(t => {
+      const m = String(t).match(/(\d{1,2}):(\d{2})\s*([صم]?)/);
+      if (!m) return null;
+      let hh = Number(m[1]) + (m[3] === "م" && Number(m[1]) < 12 ? 12 : 0);
+      if (m[3] === "ص" && Number(m[1]) === 12) hh = 0;
+      return hh + Number(m[2]) / 60;
+    });
+    names = nat.names;
+  } else {
+    times = prayerTimesFor(now, PRAY_CITY.lat, PRAY_CITY.lng);
+  }
+  const cur = now.getHours() + now.getMinutes() / 60;
+  let idx = -1;
+  for (let i = 0; i < times.length; i++) { if (times[i] != null && times[i] > cur) { idx = i; break; } }
+  const nextIdx = idx === -1 ? 0 : idx;
+  const nextH = times[nextIdx];
+  let minsTo = null;
+  if (nextH != null) {
+    let delta = (nextH - cur) * 60;
+    if (delta < 0) delta += 24 * 60;
+    minsTo = Math.round(delta);
+  }
+  const prevIdx = (nextIdx - 1 + 6) % 6;
+  const isNow = minsTo != null && minsTo <= 20;
+  $("pcName").textContent = names[nextIdx] || PRAY_NAMES[nextIdx];
+  $("pcNow").hidden = !isNow;
+  $("pcNow").textContent = "الآن";
+  $("pcTime").innerHTML = fmtClock(nextH);
+  let txt = "";
+  if (minsTo != null) {
+    const hh = Math.floor(minsTo / 60), mm = minsTo % 60;
+    const left = hh > 0 ? hh + " ساعة و" + mm + " دقيقة" : mm + " دقيقة";
+    txt = "بعد <b>" + left.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) + "</b>";
+  }
+  $("pcNext").innerHTML = txt + " · " + PRAY_CITY.name;
+  card.hidden = false;
+  if (prayTimer) clearInterval(prayTimer);
+  prayTimer = setInterval(() => { if (!$("home").hidden) renderPrayerCard(); }, 30000);
+}
+
+function renderRecent() {
+  const box = $("recent"), wrap = $("recentWrap");
+  if (!box || !wrap) return;
+  const items = [];
+  let lp = 0;
+  try { lp = Number(localStorage.getItem("lastPage")) || 0; } catch {}
+  if (lp > 0) items.push({ page: lp, label: "آخر صفحة قرأتها" });
+  for (const m of marks.slice(0, 3)) {
+    const ch = chapters.find(c => c.id === m.s);
+    items.push({ page: m.page || 0, key: m.s + ":" + m.v, label: (ch ? ch.name_arabic : "سورة " + m.s) + " · " + m.v });
+  }
+  const usable = items.filter(x => x.page > 0 || x.key);
+  wrap.hidden = !usable.length;
+  box.replaceChildren(...usable.slice(0, 4).map(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rcard";
+    const t = document.createElement("b");
+    t.textContent = it.label;
+    const sm = document.createElement("small");
+    sm.textContent = it.page ? "صفحة " + Number(it.page).toLocaleString("ar-EG") : "علامة";
+    b.append(t, sm);
+    b.onclick = () => { if (it.key) jumpToVersePage(it.key); else openPage(it.page); };
+    return b;
+  }));
+}
+
+// الأذكار
+let adhkarData = null;
+async function loadAdhkar() {
+  if (adhkarData) return adhkarData;
+  const tag = document.getElementById("adhkarData");
+  if (tag && tag.textContent.trim()) { adhkarData = JSON.parse(tag.textContent); return adhkarData; }
+  const r = await fetch("adhkar.json");
+  if (!r.ok) throw new Error("adhkar");
+  adhkarData = await r.json();
+  return adhkarData;
+}
+function renderAdhkarList(box, list) {
+  box.replaceChildren(...list.map(it => {
+    const d = document.createElement("div");
+    d.className = "adh";
+    const p = document.createElement("p");
+    p.textContent = it.text;
+    d.append(p);
+    if (it.count) { const c = document.createElement("span"); c.className = "c"; c.textContent = "× " + String(it.count).replace(/\d/g, x => "٠١٢٣٤٥٦٧٨٩"[x]); d.append(c); }
+    return d;
+  }));
+}
+async function showAzkar() {
+  $("home").hidden = true; $("reader").hidden = true; $("player").hidden = true;
+  $("azkarView").hidden = false;
+  document.body.classList.remove("mushaf-trial");
+  scrollTo(0, 0);
+  try {
+    const d = await loadAdhkar();
+    renderAdhkarList($("adhMorning"), d.morning || []);
+    renderAdhkarList($("adhEvening"), d.evening || []);
+  } catch {
+    $("adhMorning").textContent = "الأذكار محتاجة نت أول مرة.";
+  }
+}
+
+// الشريط السفلي
+function navTo(which) {
+  document.querySelectorAll("#bottomNav button").forEach(b => b.classList.toggle("on", b.dataset.nav === which));
+  if (which === "home") {
+    $("azkarView").hidden = true;
+    $("home").hidden = false; $("reader").hidden = true; $("player").hidden = true;
+    document.body.classList.remove("mushaf-trial");
+    document.body.classList.add("home-view");
+    scrollTo(0, 0);
+    renderPrayerCard(); renderRecent();
+    return;
+  }
+  if (which === "read") {
+    $("azkarView").hidden = true;
+    let lp = 1; try { lp = Number(localStorage.getItem("lastPage")) || 1; } catch {}
+    openPage(lp);
+    return;
+  }
+  if (which === "pray") { $("setPage").classList.add("open"); return; }
+  if (which === "azkar") { showAzkar(); return; }
+}
+document.querySelectorAll("#bottomNav button").forEach(b => b.onclick = () => navTo(b.dataset.nav));
+$("pcLink").onclick = () => $("setPage").classList.add("open");
+
+function paintNav() {
+  const nav = $("bottomNav");
+  if (!nav) return;
+  const inApp = !!window.USE_WORD_PAGE;
+  nav.hidden = false;
+  document.body.classList.add("home-view");
+}
+
 $("mzFab").onclick = mzToggle;
 $("mzReveal").onclick = () => mzRevealAll(true);
 $("mzHide").onclick = () => mzRevealAll(false);
@@ -1925,7 +2186,7 @@ $("fab").onclick = () => setPlayerOpen(true);
 $("dlBtn").onclick = downloadSurah;
 $("dlListBtn").onclick = () => { $("dlPanel").hidden = !$("dlPanel").hidden; renderDl(); };
 renderDl();
-$("back").onclick = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch {} document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; $("mzFab").hidden = true; $("mzBar").hidden = true; $("mzBar").classList.remove("on"); document.body.classList.remove("player-open"); $("home").hidden = false; };
+$("back").onclick = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch {} document.body.classList.remove("mushaf-trial"); stopVerse(); $("audio").pause(); palette(0); $("reader").hidden = $("player").hidden = true; $("fab").hidden = true; $("mzFab").hidden = true; $("mzBar").hidden = true; $("mzBar").classList.remove("on"); document.body.classList.remove("player-open"); $("home").hidden = false; $("azkarView").hidden = true; document.body.classList.add("home-view"); paintNav(); renderPrayerCard(); renderRecent(); };
 
 (async () => {
   try {
@@ -1945,11 +2206,13 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
     let tab = "surah";
     try { tab = localStorage.getItem("homeTab") || "surah"; } catch {}
     showTab(tab);
+    paintNav(); renderPrayerCard(); renderRecent();
+    try { if ($("install")) $("home").appendChild($("install")); } catch {}
     let lastPage = 0;
     try { lastPage = Number(localStorage.getItem("lastPage")) || 0; } catch {}
     const qp = Number(new URLSearchParams(location.search).get("page") || 0);
     if (qp >= 1 && qp <= 604) { await openPage(qp); return; }
-    if (lastPage > 1) { $("resume").hidden = false; $("resume").textContent = "متابعة من صفحة " + lastPage.toLocaleString("ar-EG"); $("resume").onclick = () => openPage(lastPage); }
+    if (lastPage > 1) { $("resume").hidden = true; }
   } catch { return fail(); }
   try {
     basmala = (await api("type=basmala")).verse.text_uthmani;
@@ -2078,5 +2341,80 @@ $("back").onclick = () => { try { history.replaceState(null, "", location.pathna
   window.mushafSettingsChanged = () => { if (page.classList.contains("open")) render(); };
 })();
 </script>
+<script id="adhkarData" type="application/json">{
+  "note": "أذكار الصباح والمساء من حصن المسلم، من غير تشكيل، بنفس نص AdhkarStore في موديول الأندرويد. البنود الأخيرة تشير لآية الكرسي والإخلاص والمعوذتان من غير نسخ نص القرآن (count فاضي = من غير عدد). المراجعة مع محمد قبل النشر.",
+  "morning": [
+    {
+      "text": "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+      "count": "مرة واحدة"
+    },
+    {
+      "text": "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",
+      "count": "مرة واحدة"
+    },
+    {
+      "text": "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت",
+      "count": "مرة واحدة (سيد الاستغفار)"
+    },
+    {
+      "text": "رضيت بالله ربا، وبالإسلام دينا، وبمحمد صلى الله عليه وسلم نبيا",
+      "count": "٣ مرات"
+    },
+    {
+      "text": "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
+      "count": "٣ مرات"
+    },
+    {
+      "text": "اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يدي ومن خلفي وعن يميني وعن شمالي ومن فوقي، وأعوذ بعظمتك أن أغتال من تحتي",
+      "count": "مرة واحدة"
+    },
+    {
+      "text": "يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفية عين",
+      "count": "مرة واحدة"
+    },
+    {
+      "text": "ومن أذكار الصباح: آية الكرسي، والإخلاص والمعوذتان ثلاث مرات. اقرأها من التطبيق",
+      "count": ""
+    }
+  ],
+  "evening": [
+    {
+      "text": "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+      "count": "مرة واحدة"
+    },
+    {
+      "text": "اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير",
+      "count": "مرة واحدة"
+    },
+    {
+      "text": "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت",
+      "count": "مرة واحدة (سيد الاستغفار)"
+    },
+    {
+      "text": "رضيت بالله ربا، وبالإسلام دينا، وبمحمد صلى الله عليه وسلم نبيا",
+      "count": "٣ مرات"
+    },
+    {
+      "text": "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
+      "count": "٣ مرات"
+    },
+    {
+      "text": "اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يدي ومن خلفي وعن يميني وعن شمالي ومن فوقي، وأعوذ بعظمتك أن أغتال من تحتي",
+      "count": "مرة واحدة"
+    },
+    {
+      "text": "أعوذ بكلمات الله التامات من شر ما خلق",
+      "count": "٣ مرات"
+    },
+    {
+      "text": "يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفية عين",
+      "count": "مرة واحدة"
+    },
+    {
+      "text": "ومن أذكار المساء: آية الكرسي، والإخلاص والمعوذتان ثلاث مرات. اقرأها من التطبيق",
+      "count": ""
+    }
+  ]
+}</script>
 </body>
 </html>
